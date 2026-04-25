@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -18,9 +19,7 @@ type AmbulanceUnit = {
   id: string;
   driverName: string;
   status: 'AVAILABLE' | 'DISPATCHED' | 'OFF_DUTY';
-  hospital: {
-    name: string;
-  } | null;
+  hospital: { name: string } | null;
   activeAssignmentCount: number;
   recommendedAction: string;
   currentAssignment: {
@@ -30,517 +29,272 @@ type AmbulanceUnit = {
   } | null;
 };
 
-type ApiResponse<T> = {
-  success: boolean;
-  data?: T;
-};
+type ApiResponse<T> = { success: boolean; data?: T };
+
+function statusColor(status: AmbulanceUnit['status']) {
+  switch (status) {
+    case 'DISPATCHED':
+      return { bg: '#DBEAFE', text: '#1D4ED8', dot: '#3B82F6' };
+    case 'AVAILABLE':
+      return { bg: '#D1FAE5', text: '#047857', dot: '#10B981' };
+    default:
+      return { bg: '#FEF3C7', text: '#92400E', dot: '#F59E0B' };
+  }
+}
 
 export default function HospitalsScreen() {
   const router = useRouter();
   const theme = useColorScheme() ?? 'light';
   const isDark = theme === 'dark';
   const [units, setUnits] = useState<AmbulanceUnit[]>([]);
-  const [loadingUnits, setLoadingUnits] = useState(true);
-  const [unitsError, setUnitsError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const bottomSheetBg = isDark ? '#121C21' : '#CFD6DB';
-  const textPrimary = isDark ? '#FFFFFF' : '#1A1A1A';
-  const textSecondary = isDark ? '#A0AAB2' : '#6A4C4C';
-  const cardBg = isDark ? '#1E2931' : '#E4F0F6';
-  const iconMuted = isDark ? '#FFF' : '#1A1A1A';
-  const trafficBg = isDark ? 'rgba(30, 41, 49, 0.95)' : 'rgba(216, 230, 236, 0.95)';
+  const bg = isDark ? '#0F172A' : '#F1F5F9';
+  const card = isDark ? '#1E293B' : '#FFFFFF';
+  const t1 = isDark ? '#F8FAFC' : '#0F172A';
+  const t2 = isDark ? '#94A3B8' : '#64748B';
+  const border = isDark ? '#334155' : '#E2E8F0';
 
-  const loadUnits = async () => {
+  const load = async () => {
     try {
-      const response = await fetch(AMBULANCE_DRIVERS_ENDPOINT, {
-        headers: { Accept: 'application/json' },
-      });
-
-      if (!response.ok) {
-        throw new Error('Unable to load ambulance tracking data.');
-      }
-
-      const payload = (await response.json()) as ApiResponse<AmbulanceUnit[]>;
-      setUnits(payload.data ?? []);
-      setUnitsError(null);
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Unable to load ambulance tracking data.';
-      setUnitsError(message);
+      const r = await fetch(AMBULANCE_DRIVERS_ENDPOINT, { headers: { Accept: 'application/json' } });
+      if (!r.ok) throw new Error('Unable to load tracking data.');
+      const p = (await r.json()) as ApiResponse<AmbulanceUnit[]>;
+      setUnits(p.data ?? []);
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to load tracking data.');
     } finally {
-      setLoadingUnits(false);
+      setLoading(false);
     }
   };
 
-  useEffect(() => {
-    void loadUnits();
-  }, []);
+  useEffect(() => { void load(); }, []);
 
-  const primaryUnit =
-    units.find((unit) => unit.status === 'DISPATCHED') ??
-    units.find((unit) => unit.status === 'AVAILABLE') ??
-    units[0] ??
-    null;
-
-  const availableUnits = units.filter((unit) => unit.status === 'AVAILABLE').length;
-  const activeUnits = units.filter((unit) => unit.status === 'DISPATCHED').length;
-
-  const statusTitle = primaryUnit
-    ? primaryUnit.status === 'DISPATCHED'
-      ? `${primaryUnit.driverName} is en route`
-      : primaryUnit.status === 'AVAILABLE'
-        ? 'Closest unit ready for dispatch'
-        : 'Responder currently off duty'
-    : 'Waiting for live unit sync';
-
-  const trackingLabel = primaryUnit
-    ? `Tracking ID: ${primaryUnit.id.slice(0, 8).toUpperCase()}`
-    : 'Tracking ID: SYNCING';
+  const dispatched = units.filter(u => u.status === 'DISPATCHED');
+  const available = units.filter(u => u.status === 'AVAILABLE');
+  const primary = dispatched[0] ?? available[0] ?? units[0] ?? null;
 
   return (
-    <View style={styles.container}>
-      <Image
-        source={{ uri: 'https://images.unsplash.com/photo-1524661135-423528f80456?w=800&q=80' }}
-        style={StyleSheet.absoluteFillObject}
-        blurRadius={1}
-      />
+    <SafeAreaView style={[styles.safe, { backgroundColor: bg }]} edges={['top']}>
+      {/* Header */}
+      <View style={styles.header}>
+        <View style={styles.headerLeft}>
+          <View style={[styles.headerIcon, { backgroundColor: isDark ? '#991B1B' : '#FEE2E2' }]}>
+            <MaterialCommunityIcons name="ambulance" size={20} color="#DC2626" />
+          </View>
+          <View>
+            <Text style={[styles.headerTitle, { color: t1 }]}>Live Tracking</Text>
+            <Text style={[styles.headerSub, { color: t2 }]}>
+              {loading ? 'Syncing fleet...' : `${units.length} units online`}
+            </Text>
+          </View>
+        </View>
+        <TouchableOpacity
+          style={[styles.refreshBtn, { backgroundColor: card, borderColor: border }]}
+          onPress={() => { setLoading(true); void load(); }}
+        >
+          {loading
+            ? <ActivityIndicator size="small" color="#DC2626" />
+            : <Ionicons name="refresh" size={18} color={t2} />}
+        </TouchableOpacity>
+      </View>
 
-      <View style={styles.mapOverlay} />
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        {/* Map Placeholder */}
+        <View style={[styles.mapCard, { backgroundColor: card, borderColor: border }]}>
+          <Image
+            source={{ uri: 'https://images.unsplash.com/photo-1524661135-423528f80456?w=800&q=80' }}
+            style={styles.mapImage}
+            blurRadius={1}
+          />
+          <View style={styles.mapOverlay}>
+            <View style={styles.liveBadge}>
+              <View style={styles.liveDot} />
+              <Text style={styles.liveText}>LIVE</Text>
+            </View>
+            <View style={styles.mapPin}>
+              <Ionicons name="location" size={18} color="#FFF" />
+            </View>
+            <View style={styles.mapBottom}>
+              <View style={[styles.mapStat, { backgroundColor: 'rgba(255,255,255,0.92)' }]}>
+                <Text style={styles.mapStatNum}>{dispatched.length}</Text>
+                <Text style={styles.mapStatLabel}>En Route</Text>
+              </View>
+              <View style={[styles.mapStat, { backgroundColor: 'rgba(255,255,255,0.92)' }]}>
+                <Text style={styles.mapStatNum}>{available.length}</Text>
+                <Text style={styles.mapStatLabel}>Ready</Text>
+              </View>
+              <View style={[styles.mapStat, { backgroundColor: 'rgba(255,255,255,0.92)' }]}>
+                <Text style={styles.mapStatNum}>{units.length}</Text>
+                <Text style={styles.mapStatLabel}>Total</Text>
+              </View>
+            </View>
+          </View>
+        </View>
 
-      <SafeAreaView style={styles.safeArea}>
-        <View style={styles.header}>
-          <TouchableOpacity
-            style={[styles.backButton, isDark && { backgroundColor: 'rgba(30, 41, 49, 0.85)' }]}
-            onPress={() => router.back()}
-          >
-            <Ionicons name="arrow-back" size={24} color={iconMuted} />
-          </TouchableOpacity>
-          <Text style={[styles.headerTitle, isDark && { color: '#FFF' }]}>Ambulance Tracking</Text>
-          <TouchableOpacity
-            style={[styles.refreshHeaderButton, isDark && { backgroundColor: 'rgba(30, 41, 49, 0.85)' }]}
-            onPress={() => void loadUnits()}
-          >
-            {loadingUnits ? (
-              <ActivityIndicator size="small" color={isDark ? '#FFF' : '#008282'} />
-            ) : (
-              <Ionicons name="refresh" size={20} color={isDark ? '#FFF' : '#008282'} />
+        {/* Primary Unit Card */}
+        {primary && (
+          <View style={[styles.primaryCard, { backgroundColor: card, borderColor: border }]}>
+            <View style={styles.primaryHeader}>
+              <Text style={[styles.primaryLabel, { color: t2 }]}>PRIMARY RESPONDER</Text>
+              <View style={[styles.statusBadge, { backgroundColor: statusColor(primary.status).bg }]}>
+                <View style={[styles.statusDot, { backgroundColor: statusColor(primary.status).dot }]} />
+                <Text style={[styles.statusText, { color: statusColor(primary.status).text }]}>{primary.status}</Text>
+              </View>
+            </View>
+
+            <View style={styles.primaryBody}>
+              <Image source={{ uri: 'https://i.pravatar.cc/100?img=33' }} style={styles.avatar} />
+              <View style={styles.primaryInfo}>
+                <Text style={[styles.primaryName, { color: t1 }]}>{primary.driverName}</Text>
+                <Text style={[styles.primaryHosp, { color: t2 }]}>{primary.hospital?.name ?? 'Hospital pending'}</Text>
+                <Text style={[styles.primaryId, { color: '#0EA5E9' }]}>ID: {primary.id.slice(0, 8).toUpperCase()}</Text>
+              </View>
+            </View>
+
+            <View style={styles.primaryActions}>
+              <TouchableOpacity
+                style={[styles.actionBtn, { backgroundColor: isDark ? '#164E63' : '#ECFEFF', borderColor: isDark ? '#0E7490' : '#A5F3FC' }]}
+                onPress={() => Alert.alert('Call', 'Driver phone not available from current API.')}
+              >
+                <Ionicons name="call" size={18} color="#0891B2" />
+                <Text style={styles.actionBtnText}>Call</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.actionBtn, { backgroundColor: isDark ? '#1E293B' : '#F1F5F9', borderColor: border }]}
+                onPress={() => Alert.alert('Chat', 'Responder chat coming soon.')}
+              >
+                <Ionicons name="chatbubble-ellipses" size={18} color={t2} />
+                <Text style={[styles.actionBtnText, { color: t2 }]}>Message</Text>
+              </TouchableOpacity>
+            </View>
+
+            {primary.currentAssignment && (
+              <View style={[styles.assignmentInfo, { backgroundColor: isDark ? '#1E293B' : '#FFF7ED', borderColor: isDark ? '#92400E' : '#FED7AA' }]}>
+                <MaterialCommunityIcons name="alert-circle" size={16} color="#EA580C" />
+                <Text style={styles.assignmentText}>
+                  Case {primary.currentAssignment.id.slice(0, 8)} — Severity: {primary.currentAssignment.aiSeverity ?? 'ANALYZING'}
+                </Text>
+              </View>
             )}
-          </TouchableOpacity>
-        </View>
-
-        <View style={[styles.trafficAlertContainer, { backgroundColor: trafficBg }]}>
-          <View style={[styles.trafficIconContainer, isDark && { backgroundColor: '#008282' }]}>
-            <MaterialCommunityIcons name="traffic-light" size={20} color={isDark ? '#FFF' : '#000'} />
           </View>
-          <View style={styles.trafficTextContainer}>
-            <Text style={[styles.trafficTitle, { color: textPrimary }]}>
-              {primaryUnit ? primaryUnit.recommendedAction : 'Connecting to dispatch stream'}
-            </Text>
-            <Text style={[styles.trafficSubtitle, { color: textSecondary }]}>
-              {primaryUnit?.currentAssignment
-                ? `Current case severity: ${primaryUnit.currentAssignment.aiSeverity ?? 'ANALYZING'}`
-                : 'Pull to refresh if backend data has just started.'}
-            </Text>
+        )}
+
+        {error && (
+          <View style={styles.errorBox}>
+            <MaterialCommunityIcons name="alert-circle-outline" size={16} color="#DC2626" />
+            <Text style={styles.errorText}>{error}</Text>
           </View>
-        </View>
+        )}
 
-        <View style={styles.mapActions}>
-          <TouchableOpacity
-            style={[styles.mapActionButton, isDark && { backgroundColor: '#1E2931' }]}
-            onPress={() => void loadUnits()}
-          >
-            <Ionicons name="radio-outline" size={22} color={isDark ? '#FFF' : '#008282'} />
-          </TouchableOpacity>
-          <View style={[styles.mapActionButton, isDark && { backgroundColor: '#1E2931' }]}>
-            <Text style={[styles.mapActionCount, { color: isDark ? '#FFF' : '#6A4C4C' }]}>{units.length}</Text>
+        {/* Fleet List */}
+        <Text style={[styles.sectionTitle, { color: t1 }]}>All Units</Text>
+        {loading && units.length === 0 ? (
+          <View style={[styles.emptyCard, { backgroundColor: card, borderColor: border }]}>
+            <ActivityIndicator size="small" color="#DC2626" />
+            <Text style={[styles.emptyText, { color: t2 }]}>Loading fleet data...</Text>
           </View>
-        </View>
-
-        <View style={styles.mapPin}>
-          <View style={styles.mapPinInner}>
-            <Ionicons name="location" size={16} color="#FFF" />
+        ) : units.length === 0 ? (
+          <View style={[styles.emptyCard, { backgroundColor: card, borderColor: border }]}>
+            <Text style={[styles.emptyText, { color: t2 }]}>No ambulance units found.</Text>
           </View>
-        </View>
-
-        <View style={[styles.bottomSheet, { backgroundColor: bottomSheetBg }]}>
-          <View style={styles.etaContainer}>
-            <Text style={styles.etaLabel}>LIVE UNITS</Text>
-            <View style={styles.timeContainer}>
-              <Text style={[styles.timeTextBig, { color: textPrimary }]}>
-                {String(availableUnits).padStart(2, '0')}
-              </Text>
-              <Text style={[styles.timeColon, { color: textSecondary }]}>:</Text>
-              <Text style={[styles.timeTextBig, { color: textPrimary }]}>
-                {String(activeUnits).padStart(2, '0')}
-              </Text>
-            </View>
-            <Text style={[styles.minutesLeft, { color: textSecondary }]}>READY / ACTIVE</Text>
-            <View style={[styles.divider, isDark && { backgroundColor: 'rgba(255,255,255,0.1)' }]} />
-          </View>
-
-          <View style={styles.statusContainer}>
-            <View style={styles.statusHeader}>
-              <Text style={[styles.statusTitle, { color: textPrimary }]}>{statusTitle}</Text>
-              <FontAwesome5 name="star-of-life" size={24} color="#D9363E" />
-            </View>
-            <Text style={[styles.trackingId, isDark && { color: '#6EE7E7' }]}>{trackingLabel}</Text>
-          </View>
-
-          {unitsError ? (
-            <View style={styles.errorBanner}>
-              <MaterialCommunityIcons name="alert-circle-outline" size={18} color="#D9363E" />
-              <Text style={styles.errorText}>{unitsError}</Text>
-            </View>
-          ) : null}
-
-          <View style={[styles.paramedicCard, { backgroundColor: cardBg }]}>
-            <View style={styles.paramedicInfo}>
-              <View style={styles.paramedicAvatarContainer}>
-                <Image source={{ uri: 'https://i.pravatar.cc/100?img=33' }} style={styles.paramedicAvatar} />
-                <View style={[styles.verifiedBadge, isDark && { backgroundColor: '#121C21' }]}>
-                  <Ionicons name="checkmark-circle" size={18} color="#008282" />
+        ) : (
+          units.map((u) => {
+            const sc = statusColor(u.status);
+            return (
+              <View key={u.id} style={[styles.unitCard, { backgroundColor: card, borderColor: border }]}>
+                <View style={styles.unitRow}>
+                  <View style={[styles.unitIcon, { backgroundColor: sc.bg }]}>
+                    <FontAwesome5 name="ambulance" size={14} color={sc.text} />
+                  </View>
+                  <View style={styles.unitInfo}>
+                    <Text style={[styles.unitName, { color: t1 }]}>{u.driverName}</Text>
+                    <Text style={[styles.unitHosp, { color: t2 }]}>{u.hospital?.name ?? 'Unassigned'}</Text>
+                  </View>
+                  <View style={[styles.statusPill, { backgroundColor: sc.bg }]}>
+                    <View style={[styles.pillDot, { backgroundColor: sc.dot }]} />
+                    <Text style={[styles.pillText, { color: sc.text }]}>{u.status}</Text>
+                  </View>
                 </View>
+                <Text style={[styles.unitAction, { color: t2 }]}>{u.recommendedAction}</Text>
               </View>
-              <View style={styles.paramedicText}>
-                <Text style={[styles.paramedicName, { color: textPrimary }]}>
-                  {primaryUnit?.driverName ?? 'Dispatch'}{'\n'}
-                  {primaryUnit ? 'Lead Unit' : 'Network'}
-                </Text>
-                <Text style={[styles.paramedicRole, { color: textSecondary }]}>
-                  {primaryUnit?.hospital?.name ?? 'Hospital assignment pending'}
-                </Text>
-                <Text style={[styles.paramedicMeta, { color: textSecondary }]}>
-                  {primaryUnit
-                    ? `Assignments: ${primaryUnit.activeAssignmentCount}`
-                    : 'Waiting for ambulance data'}
-                </Text>
-              </View>
-            </View>
-            <View style={styles.paramedicActions}>
-              <TouchableOpacity
-                style={styles.actionButton}
-                onPress={() =>
-                  Alert.alert('Driver Line', 'Driver phone numbers are not available from the current API yet.')
-                }
-              >
-                <Ionicons name="call" size={20} color="#008282" />
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.actionButtonDark}
-                onPress={() =>
-                  Alert.alert('Dispatch Chat', 'Secure responder chat can be added once driver messaging is connected.')
-                }
-              >
-                <Ionicons name="chatbubble-ellipses" size={20} color="#FFF" />
-              </TouchableOpacity>
-            </View>
-          </View>
+            );
+          })
+        )}
 
-          <TouchableOpacity style={styles.sosButton} onPress={() => router.push('/activity')}>
-            <Text style={styles.sosIconText}>LIVE</Text>
-            <Text style={styles.sosButtonText}>OPEN EMERGENCY FEED</Text>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
-    </View>
+        {/* Emergency Feed CTA */}
+        <TouchableOpacity
+          style={styles.ctaButton}
+          onPress={() => router.push('/activity')}
+        >
+          <Text style={styles.ctaText}>Open Emergency Feed</Text>
+          <Ionicons name="arrow-forward" size={18} color="#FFF" />
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#1E2B33',
-  },
-  mapOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(30, 43, 51, 0.4)',
-  },
-  safeArea: {
-    flex: 1,
-    justifyContent: 'space-between',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    marginBottom: 20,
-  },
-  backButton: {
-    width: 44,
-    height: 44,
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
-    borderRadius: 22,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  refreshHeaderButton: {
-    width: 44,
-    height: 44,
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
-    borderRadius: 22,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#D9363E',
-  },
-  trafficAlertContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(216, 230, 236, 0.95)',
-    marginHorizontal: 20,
-    padding: 14,
-    borderRadius: 18,
-    alignSelf: 'center',
-    width: '90%',
-  },
-  trafficIconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#4DD0E1',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 14,
-  },
-  trafficTextContainer: {
-    flex: 1,
-  },
-  trafficTitle: {
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
-  trafficSubtitle: {
-    fontSize: 12,
-    fontWeight: '600',
-    marginTop: 2,
-  },
-  mapActions: {
-    position: 'absolute',
-    right: 20,
-    top: 140,
-  },
-  mapActionButton: {
-    width: 48,
-    height: 48,
-    backgroundColor: '#FFF',
-    borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 5,
-    elevation: 4,
-  },
-  mapActionCount: {
-    fontSize: 15,
-    fontWeight: '900',
-  },
-  mapPin: {
-    position: 'absolute',
-    top: '40%',
-    right: '30%',
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(0, 130, 130, 0.25)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  mapPinInner: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#008282',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#FFF',
-  },
-  bottomSheet: {
-    borderTopLeftRadius: 40,
-    borderTopRightRadius: 40,
-    paddingHorizontal: 28,
-    paddingTop: 30,
-    paddingBottom: 100,
-    marginTop: 'auto',
-  },
-  etaContainer: {
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  etaLabel: {
-    color: '#D9363E',
-    fontWeight: '800',
-    fontSize: 12,
-    letterSpacing: 2.5,
-    marginBottom: 4,
-  },
-  timeContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  timeTextBig: {
-    fontSize: 64,
-    fontWeight: '900',
-  },
-  timeColon: {
-    fontSize: 50,
-    fontWeight: 'bold',
-    marginHorizontal: 4,
-    alignSelf: 'center',
-    marginBottom: 6,
-  },
-  minutesLeft: {
-    fontWeight: '800',
-    fontSize: 11,
-    letterSpacing: 1.5,
-  },
-  divider: {
-    width: '80%',
-    alignSelf: 'center',
-    height: 1,
-    backgroundColor: 'rgba(0,0,0,0.06)',
-    marginTop: 25,
-  },
-  statusContainer: {
-    marginBottom: 16,
-  },
-  statusHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  statusTitle: {
-    flex: 1,
-    fontSize: 22,
-    fontWeight: 'bold',
-    paddingRight: 12,
-  },
-  trackingId: {
-    fontSize: 14,
-    color: '#008282',
-    fontWeight: '700',
-    marginTop: 6,
-  },
-  errorBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FCE7E7',
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    marginBottom: 16,
-    gap: 8,
-  },
-  errorText: {
-    flex: 1,
-    color: '#B42318',
-    fontSize: 12,
-    fontWeight: '600',
-    lineHeight: 18,
-  },
-  paramedicCard: {
-    borderRadius: 24,
-    padding: 16,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 25,
-  },
-  paramedicInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-    paddingRight: 16,
-  },
-  paramedicAvatarContainer: {
-    position: 'relative',
-    marginRight: 15,
-  },
-  paramedicAvatar: {
-    width: 54,
-    height: 54,
-    borderRadius: 16,
-    backgroundColor: '#1A1A1A',
-  },
-  verifiedBadge: {
-    position: 'absolute',
-    bottom: -6,
-    right: -6,
-    backgroundColor: '#FFF',
-    borderRadius: 12,
-    width: 24,
-    height: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  paramedicText: {
-    justifyContent: 'center',
-    flex: 1,
-  },
-  paramedicName: {
-    fontSize: 15,
-    fontWeight: '800',
-    lineHeight: 20,
-  },
-  paramedicRole: {
-    fontSize: 13,
-    fontWeight: '700',
-    lineHeight: 18,
-    marginTop: 2,
-  },
-  paramedicMeta: {
-    fontSize: 12,
-    fontWeight: '600',
-    marginTop: 4,
-  },
-  paramedicActions: {
-    flexDirection: 'row',
-  },
-  actionButton: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: '#6EE7E7',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  actionButtonDark: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: '#008282',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  sosButton: {
-    backgroundColor: '#C51C1C',
-    borderRadius: 24,
-    height: 64,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  sosIconText: {
-    color: '#FFF',
-    fontSize: 16,
-    fontWeight: '900',
-    marginRight: 8,
-    fontFamily: 'monospace',
-    letterSpacing: 2,
-  },
-  sosButtonText: {
-    color: '#FFF',
-    fontSize: 18,
-    fontWeight: '800',
-  },
+  safe: { flex: 1 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 14 },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  headerIcon: { width: 42, height: 42, borderRadius: 14, justifyContent: 'center', alignItems: 'center' },
+  headerTitle: { fontSize: 20, fontWeight: '700' },
+  headerSub: { fontSize: 13, fontWeight: '500', marginTop: 1 },
+  refreshBtn: { width: 40, height: 40, borderRadius: 12, borderWidth: 1, justifyContent: 'center', alignItems: 'center' },
+  scroll: { paddingHorizontal: 20, paddingBottom: 120 },
+
+  mapCard: { borderRadius: 24, overflow: 'hidden', borderWidth: 1, marginBottom: 16 },
+  mapImage: { width: '100%', height: 220 },
+  mapOverlay: { ...StyleSheet.absoluteFillObject, justifyContent: 'space-between', padding: 16 },
+  liveBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.6)', alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20 },
+  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#22C55E', marginRight: 6 },
+  liveText: { color: '#FFF', fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  mapPin: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#DC2626', justifyContent: 'center', alignItems: 'center', alignSelf: 'center', borderWidth: 3, borderColor: '#FFF' },
+  mapBottom: { flexDirection: 'row', gap: 8 },
+  mapStat: { flex: 1, borderRadius: 12, paddingVertical: 8, alignItems: 'center' },
+  mapStatNum: { fontSize: 20, fontWeight: '800', color: '#0F172A' },
+  mapStatLabel: { fontSize: 11, fontWeight: '600', color: '#64748B', marginTop: 1 },
+
+  primaryCard: { borderRadius: 20, borderWidth: 1, padding: 18, marginBottom: 16 },
+  primaryHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
+  primaryLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 1 },
+  statusBadge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20 },
+  statusDot: { width: 7, height: 7, borderRadius: 4, marginRight: 6 },
+  statusText: { fontSize: 11, fontWeight: '700' },
+  primaryBody: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  avatar: { width: 52, height: 52, borderRadius: 16 },
+  primaryInfo: { flex: 1 },
+  primaryName: { fontSize: 17, fontWeight: '700' },
+  primaryHosp: { fontSize: 13, fontWeight: '500', marginTop: 2 },
+  primaryId: { fontSize: 12, fontWeight: '600', marginTop: 3 },
+  primaryActions: { flexDirection: 'row', gap: 10, marginTop: 16 },
+  actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 11, borderRadius: 14, borderWidth: 1 },
+  actionBtnText: { fontSize: 14, fontWeight: '600', color: '#0891B2' },
+  assignmentInfo: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: 12, borderWidth: 1, marginTop: 14 },
+  assignmentText: { fontSize: 12, fontWeight: '600', color: '#EA580C', flex: 1 },
+
+  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FEF2F2', borderRadius: 14, padding: 14, marginBottom: 16 },
+  errorText: { flex: 1, color: '#DC2626', fontSize: 13, fontWeight: '500' },
+
+  sectionTitle: { fontSize: 16, fontWeight: '700', marginBottom: 12 },
+  emptyCard: { borderRadius: 16, borderWidth: 1, padding: 24, alignItems: 'center', marginBottom: 16 },
+  emptyText: { fontSize: 13, fontWeight: '500' },
+
+  unitCard: { borderRadius: 16, borderWidth: 1, padding: 14, marginBottom: 10 },
+  unitRow: { flexDirection: 'row', alignItems: 'center' },
+  unitIcon: { width: 38, height: 38, borderRadius: 12, justifyContent: 'center', alignItems: 'center', marginRight: 12 },
+  unitInfo: { flex: 1 },
+  unitName: { fontSize: 15, fontWeight: '600' },
+  unitHosp: { fontSize: 12, fontWeight: '500', marginTop: 1 },
+  statusPill: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 },
+  pillDot: { width: 6, height: 6, borderRadius: 3, marginRight: 5 },
+  pillText: { fontSize: 10, fontWeight: '700' },
+  unitAction: { fontSize: 12, fontWeight: '500', marginTop: 8 },
+
+  ctaButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#DC2626', borderRadius: 16, paddingVertical: 16, marginTop: 8 },
+  ctaText: { color: '#FFF', fontSize: 16, fontWeight: '700' },
 });

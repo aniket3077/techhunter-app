@@ -1,222 +1,254 @@
-import { StyleSheet, View, Text, ScrollView, TouchableOpacity, Image, TextInput } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from '@expo/vector-icons';
+import { FontAwesome5, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { Fonts } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+
+const hospitalData = [
+  {
+    name: 'St. Jude Medical Center',
+    distance: '1.2 km',
+    eta: '8 min ETA',
+    address: '122 Medical Plaza, Sector 4',
+    specialty: 'Trauma center',
+    status: 'Emergency care',
+    beds: '14 available',
+    doctors: '08 on duty',
+    note: 'Fastest route available',
+    image: 'https://images.unsplash.com/photo-1587351020295-dcb2f11ed7df?w=800&q=80',
+    accent: 'safe' as const,
+  },
+  {
+    name: 'City General Health',
+    distance: '3.5 km',
+    eta: '15 min ETA',
+    address: 'Downtown Central, Block B',
+    specialty: 'Cardiac care',
+    status: 'Specialized',
+    beds: '03 available',
+    doctors: '12 on duty',
+    note: 'Best for advanced cardiac monitoring',
+    image: 'https://images.unsplash.com/photo-1519494026892-80ba3ee97022?w=800&q=80',
+    accent: 'critical' as const,
+  },
+];
+
+const summaryCards = [
+  { label: 'Verified', value: '2', note: 'Hospitals online' },
+  { label: 'Average ETA', value: '11m', note: 'Dynamic routing' },
+  { label: 'ICU Beds', value: '17', note: 'Live availability' },
+];
 
 export default function NearbyScreen() {
   const router = useRouter();
-  
   const theme = useColorScheme() ?? 'light';
   const isDark = theme === 'dark';
 
-  const bgMain = isDark ? '#121C21' : '#F7F9FC';
-  const bgCard = isDark ? '#1E2931' : '#FFF';
-  const textPrimary = isDark ? '#FFFFFF' : '#2A3A40';
-  const textSecondary = isDark ? '#A0AAB2' : '#6B7A82';
-  const iconBg = isDark ? '#004C53' : '#E6EFEF';
-  const iconActive = isDark ? '#FFF' : '#00676E';
-  
+  const bgMain = isDark ? '#0B1418' : '#F6F9FC';
+  const bgCard = isDark ? '#172128' : '#FFFFFF';
+  const bgMuted = isDark ? '#10191F' : '#EEF3F7';
+  const textPrimary = isDark ? '#FFFFFF' : '#10212B';
+  const textSecondary = isDark ? '#9AAAB7' : '#64748B';
+  const borderSoft = isDark ? 'rgba(154, 171, 186, 0.12)' : 'rgba(15, 23, 42, 0.08)';
+  const shadowColor = isDark ? '#000000' : '#0F172A';
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: bgMain }]}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-            <Ionicons name="arrow-back" size={24} color="#D9363E" />
+          <TouchableOpacity
+            style={[styles.circleButton, { backgroundColor: bgCard, borderColor: borderSoft }]}
+            onPress={() => router.back()}
+          >
+            <Ionicons name="arrow-back" size={20} color={textPrimary} />
           </TouchableOpacity>
-          <View style={styles.locationContainer}>
-            <Ionicons name="location-sharp" size={24} color="#D9363E" />
-            <Text style={[styles.headerTitle, isDark && { color: '#FFF' }]}>Medical Hub</Text>
+
+          <View style={styles.headerTitleWrap}>
+            <Text style={[styles.headerEyebrow, { color: textSecondary }]}>Care Discovery</Text>
+            <Text style={[styles.headerTitle, { color: textPrimary }]}>Nearby Hospitals</Text>
           </View>
-          <View style={[styles.avatarContainer, isDark && { backgroundColor: '#2A3A40' }]}>
+
+          <View style={[styles.avatarContainer, { backgroundColor: bgCard, borderColor: borderSoft }]}>
             <Image source={{ uri: 'https://i.pravatar.cc/100?img=5' }} style={styles.avatar} />
           </View>
         </View>
 
-        {/* Search & Filters */}
-        <View style={styles.searchSection}>
-          <View style={[styles.searchBar, { backgroundColor: bgCard }]}>
-            <Ionicons name="search" size={20} color={textSecondary} />
+        <View style={[styles.heroCard, { backgroundColor: bgCard, borderColor: borderSoft, shadowColor }]}>
+          <View style={[styles.heroGlow, styles.heroGlowPrimary, { backgroundColor: isDark ? 'rgba(217,54,62,0.15)' : 'rgba(217,54,62,0.10)' }]} />
+          <View style={[styles.heroGlow, styles.heroGlowSecondary, { backgroundColor: isDark ? 'rgba(0,103,110,0.15)' : 'rgba(0,103,110,0.10)' }]} />
+
+          <Text style={[styles.heroEyebrow, { color: '#D9363E' }]}>Live care network</Text>
+          <Text style={[styles.heroTitle, { color: textPrimary }]}>Find the fastest verified facility around you.</Text>
+          <Text style={[styles.heroSubtitle, { color: textSecondary }]}>
+            Search nearby hospitals, compare emergency readiness, and jump into dispatch support when timing matters most.
+          </Text>
+
+          <View style={[styles.searchShell, { backgroundColor: bgMuted, borderColor: borderSoft }]}>
+            <Ionicons name="search-outline" size={18} color={textSecondary} />
             <TextInput
               style={[styles.searchInput, { color: textPrimary }]}
-              placeholder="Search hospitals, specialties, or..."
+              placeholder="Search hospitals, trauma care, ICU beds..."
               placeholderTextColor={textSecondary}
             />
           </View>
-          <View style={styles.filterRow}>
-            <TouchableOpacity style={[styles.filterChipLight, { backgroundColor: isDark ? '#004C53' : '#E6EFEF' }]}>
-              <Ionicons name="options-outline" size={18} color={iconActive} />
-              <Text style={[styles.filterChipLightText, { color: iconActive }]}>Filters</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.filterChipDark, isDark && { backgroundColor: '#2A3A40' }]}>
-              <Ionicons name="navigate" size={18} color="#FFFFFF" />
-              <Text style={styles.filterChipDarkText}>Nearby</Text>
+
+          <View style={styles.chipRow}>
+            <View style={[styles.filterChip, { backgroundColor: isDark ? '#102F33' : '#EAF6F7' }]}>
+              <Ionicons name="options-outline" size={16} color="#00676E" />
+              <Text style={styles.filterChipText}>Filters</Text>
+            </View>
+            <View style={styles.activeChip}>
+              <Ionicons name="navigate" size={16} color="#FFFFFF" />
+              <Text style={styles.activeChipText}>Closest first</Text>
+            </View>
+            <TouchableOpacity
+              style={[styles.filterChip, { backgroundColor: isDark ? '#2B1A1D' : '#FCE7E7' }]}
+              onPress={() => router.push('/activity')}
+            >
+              <MaterialCommunityIcons name="phone-alert-outline" size={16} color="#D9363E" />
+              <Text style={[styles.filterChipText, { color: '#D9363E' }]}>Quick SOS</Text>
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* Active Emergencies Card */}
-        <View style={[styles.emergenciesCard, { backgroundColor: bgCard }]}>
-          <FontAwesome5 name="asterisk" size={100} color={isDark ? '#2A3A40' : '#F0F4F8'} style={styles.emergenciesIconBg} />
-          <Text style={[styles.emergenciesTitle, { color: iconActive }]}>Active Emergencies</Text>
-          <Text style={styles.emergenciesSubtitle}>02 Hospitals Nearby</Text>
-          <Text style={[styles.emergenciesBody, { color: textSecondary }]}>
-            Currently showing hospitals within 10km radius with verified bed availability.
-          </Text>
+        <View style={styles.summaryRow}>
+          {summaryCards.map((item) => (
+            <View
+              key={item.label}
+              style={[styles.summaryCard, { backgroundColor: bgCard, borderColor: borderSoft, shadowColor }]}
+            >
+              <Text style={[styles.summaryLabel, { color: textSecondary }]}>{item.label}</Text>
+              <Text style={[styles.summaryValue, { color: textPrimary }]}>{item.value}</Text>
+              <Text style={[styles.summaryNote, { color: textSecondary }]}>{item.note}</Text>
+            </View>
+          ))}
         </View>
 
-        {/* Quick SOS Banner */}
-        <TouchableOpacity style={styles.sosBanner}>
+        <TouchableOpacity
+          style={[styles.dispatchCard, { backgroundColor: '#D9363E', shadowColor: '#D9363E' }]}
+          activeOpacity={0.9}
+          onPress={() => router.push('/activity')}
+        >
           <View>
-            <Text style={styles.sosBannerTitle}>SOS</Text>
-            <Text style={styles.sosBannerSubtitle}>Quick SOS</Text>
-            <Text style={styles.sosBannerSubtitle}>Connect to Dispatch</Text>
+            <Text style={styles.dispatchEyebrow}>Emergency Shortcut</Text>
+            <Text style={styles.dispatchTitle}>Need help immediately?</Text>
+            <Text style={styles.dispatchSubtitle}>Open the activity feed and send an SOS with your live location.</Text>
           </View>
-          <View style={styles.liveBadge}>
-            <Text style={styles.liveBadgeText}>LIVE MONITORING</Text>
-          </View>
+          <Ionicons name="arrow-forward-circle" size={28} color="#FFFFFF" />
         </TouchableOpacity>
 
-        {/* Section Title */}
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: textPrimary }]}>Available Facilities</Text>
-          <View style={styles.legendContainer}>
-            <View style={styles.legendItem}>
-              <View style={[styles.legendDot, { backgroundColor: iconActive }]} />
-              <Text style={[styles.legendText, { color: textSecondary }]}>Available</Text>
-            </View>
-            <View style={styles.legendItem}>
-              <View style={[styles.legendDot, { backgroundColor: '#D9363E' }]} />
-              <Text style={[styles.legendText, { color: textSecondary }]}>Critical</Text>
-            </View>
-          </View>
+          <Text style={[styles.sectionMeta, { color: textSecondary }]}>Updated just now</Text>
         </View>
 
-        {/* Hospital Card 1 */}
-        <View style={[styles.hospitalCard, { backgroundColor: bgCard }]}>
-          <View style={styles.cardImageContainer}>
-            <Image 
-              source={{ uri: 'https://images.unsplash.com/photo-1587351020295-dcb2f11ed7df?w=500&q=80' }} 
-              style={styles.cardImage} 
-            />
-            <View style={styles.tagsContainer}>
-              <View style={[styles.tagLight, isDark && { backgroundColor: 'rgba(0, 103, 110, 0.9)' }]}>
-                <Text style={[styles.tagLightText, isDark && { color: '#FFF' }]}>Trauma Center</Text>
-              </View>
-              <View style={styles.tagRedLight}>
-                <Text style={styles.tagRedLightText}>Emergency Care</Text>
-              </View>
-            </View>
-          </View>
+        {hospitalData.map((hospital) => {
+          const isCritical = hospital.accent === 'critical';
 
-          <View style={styles.cardBody}>
-            <View style={styles.cardHeaderRow}>
-              <Text style={[styles.hospitalName, { color: textPrimary }]}>St. Jude Medical Center</Text>
-              <Text style={[styles.hospitalDistance, isDark && { color: '#00D1FF' }]}>1.2 km</Text>
-            </View>
-            <View style={styles.cardAddressRow}>
-              <Ionicons name="location" size={14} color={textSecondary} />
-              <Text style={[styles.hospitalAddress, { color: textSecondary }]}>122 Medical Plaza, Sector 4</Text>
-              <Text style={[styles.hospitalEta, { color: textSecondary }]}> - 8 mins ETA</Text>
-            </View>
+          return (
+            <View
+              key={hospital.name}
+              style={[styles.hospitalCard, { backgroundColor: bgCard, borderColor: borderSoft, shadowColor }]}
+            >
+              <View style={styles.cardImageContainer}>
+                <Image source={{ uri: hospital.image }} style={styles.cardImage} />
+                <View style={styles.imageOverlay} />
 
-            <View style={styles.statsRow}>
-              <View style={styles.statItem}>
-                <View style={[styles.statIconContainerLightBlue, { backgroundColor: iconBg }]}>
-                  <Ionicons name="bed" size={20} color={iconActive} />
+                <View style={styles.cardBadgeRow}>
+                  <View style={[styles.tagLight, { backgroundColor: isDark ? '#102F33' : '#EAF6F7' }]}>
+                    <Text style={styles.tagLightText}>{hospital.specialty}</Text>
+                  </View>
+                  <View style={[styles.tagAlert, { backgroundColor: isCritical ? '#FCE7E7' : '#EFFAF5' }]}>
+                    <Text style={[styles.tagAlertText, { color: isCritical ? '#D9363E' : '#15803D' }]}>
+                      {hospital.status}
+                    </Text>
+                  </View>
                 </View>
-                <View>
-                  <Text style={[styles.statLabel, { color: textPrimary }]}>ICU BEDS</Text>
-                  <Text style={[styles.statValue, { color: textPrimary }]}>14 Available</Text>
+
+                <View style={styles.imageFooter}>
+                  <Text style={styles.distanceText}>{hospital.distance}</Text>
+                  <Text style={styles.etaText}>{hospital.eta}</Text>
                 </View>
               </View>
-              <View style={styles.statItem}>
-                <View style={[styles.statIconContainerLightBlue, { backgroundColor: iconBg }]}>
-                  <MaterialCommunityIcons name="doctor" size={20} color={iconActive} />
-                </View>
-                <View>
-                  <Text style={[styles.statLabel, { color: textPrimary }]}>DOCTORS</Text>
-                  <Text style={[styles.statValue, { color: textPrimary }]}>08 On-Duty</Text>
-                </View>
-              </View>
-            </View>
 
-            <TouchableOpacity style={styles.selectButton}>
-              <Text style={styles.selectButtonText}>Select Hospital</Text>
-              <Ionicons name="arrow-forward" size={18} color="#FFF" />
-            </TouchableOpacity>
-          </View>
-        </View>
+              <View style={styles.cardBody}>
+                <Text style={[styles.hospitalName, { color: textPrimary }]}>{hospital.name}</Text>
 
-        {/* Hospital Card 2 */}
-        <View style={[styles.hospitalCard, { backgroundColor: bgCard }]}>
-          <View style={styles.cardImageContainer}>
-            <Image 
-              source={{ uri: 'https://images.unsplash.com/photo-1519494026892-80ba3ee97022?w=500&q=80' }} 
-              style={styles.cardImage} 
-            />
-            <View style={styles.tagsContainer}>
-              <View style={[styles.tagLight, isDark && { backgroundColor: 'rgba(0, 103, 110, 0.9)' }]}>
-                <Text style={[styles.tagLightText, isDark && { color: '#FFF' }]}>Cardiac Care</Text>
-              </View>
-              <View style={styles.tagRedLight}>
-                <Text style={styles.tagRedLightText}>Specialized</Text>
-              </View>
-            </View>
-          </View>
+                <View style={styles.addressRow}>
+                  <Ionicons name="location-outline" size={14} color={textSecondary} />
+                  <Text style={[styles.addressText, { color: textSecondary }]}>{hospital.address}</Text>
+                </View>
 
-          <View style={styles.cardBody}>
-            <View style={styles.cardHeaderRow}>
-              <Text style={[styles.hospitalName, { color: textPrimary }]}>City General Health</Text>
-              <Text style={[styles.hospitalDistance, isDark && { color: '#00D1FF' }]}>3.5 km</Text>
-            </View>
-            <View style={styles.cardAddressRow}>
-              <Ionicons name="location" size={14} color={textSecondary} />
-              <Text style={[styles.hospitalAddress, { color: textSecondary }]} numberOfLines={1}>Downtown Central, Block B</Text>
-              <Text style={[styles.hospitalEta, { color: textSecondary }]}> - 15 mins ETA</Text>
-            </View>
+                <Text style={[styles.hospitalNote, { color: textSecondary }]}>{hospital.note}</Text>
 
-            <View style={styles.statsRow}>
-              <View style={styles.statItem}>
-                <View style={[styles.statIconContainerLightRed, isDark && { backgroundColor: 'rgba(217, 54, 62, 0.2)' }]}>
-                  <Ionicons name="bed" size={20} color="#D9363E" />
+                <View style={styles.statsRow}>
+                  <View style={[styles.statCard, { backgroundColor: bgMuted, borderColor: borderSoft }]}>
+                    <View style={[styles.statIconWrap, { backgroundColor: isDark ? '#11363A' : '#E1F3F2' }]}>
+                      <Ionicons name="bed-outline" size={16} color="#00676E" />
+                    </View>
+                    <View>
+                      <Text style={[styles.statLabel, { color: textSecondary }]}>ICU beds</Text>
+                      <Text style={[styles.statValue, { color: isCritical ? '#D9363E' : textPrimary }]}>
+                        {hospital.beds}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View style={[styles.statCard, { backgroundColor: bgMuted, borderColor: borderSoft }]}>
+                    <View style={[styles.statIconWrap, { backgroundColor: isDark ? '#11363A' : '#E1F3F2' }]}>
+                      <MaterialCommunityIcons name="doctor" size={16} color="#00676E" />
+                    </View>
+                    <View>
+                      <Text style={[styles.statLabel, { color: textSecondary }]}>Doctors</Text>
+                      <Text style={[styles.statValue, { color: textPrimary }]}>{hospital.doctors}</Text>
+                    </View>
+                  </View>
                 </View>
-                <View>
-                  <Text style={[styles.statLabel, { color: textPrimary }]}>ICU BEDS</Text>
-                  <Text style={[styles.statValue, { color: '#D9363E' }]}>03 Available</Text>
-                </View>
-              </View>
-              <View style={styles.statItem}>
-                <View style={[styles.statIconContainerLightBlue, { backgroundColor: iconBg }]}>
-                  <MaterialCommunityIcons name="doctor" size={20} color={iconActive} />
-                </View>
-                <View>
-                  <Text style={[styles.statLabel, { color: textPrimary }]}>DOCTORS</Text>
-                  <Text style={[styles.statValue, { color: textPrimary }]}>12 On-Duty</Text>
+
+                <View style={styles.actionRow}>
+                  <TouchableOpacity
+                    style={[styles.primaryAction, { backgroundColor: '#00676E' }]}
+                    activeOpacity={0.9}
+                    onPress={() => router.push('/hospitals')}
+                  >
+                    <Text style={styles.primaryActionText}>Select hospital</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.secondaryAction, { borderColor: borderSoft, backgroundColor: bgMuted }]}
+                    activeOpacity={0.9}
+                    onPress={() => router.push('/hospitals')}
+                  >
+                    <Ionicons name="map-outline" size={16} color={textPrimary} />
+                    <Text style={[styles.secondaryActionText, { color: textPrimary }]}>Route</Text>
+                  </TouchableOpacity>
                 </View>
               </View>
             </View>
+          );
+        })}
 
-            <TouchableOpacity style={styles.selectButton}>
-              <Text style={styles.selectButtonText}>Select Hospital</Text>
-              <Ionicons name="arrow-forward" size={18} color="#FFF" />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* View Full Map Card */}
-        <View style={[styles.mapBannerContainer, isDark && { backgroundColor: '#2A3A40' }]}>
-          <Image 
-             source={{uri: 'https://images.unsplash.com/photo-1524661135-423528f80456?w=800&q=80'}}
-             style={{...StyleSheet.absoluteFillObject, opacity: 0.3}}
+        <TouchableOpacity
+          style={[styles.mapBannerContainer, { backgroundColor: bgCard, borderColor: borderSoft, shadowColor }]}
+          activeOpacity={0.9}
+          onPress={() => router.push('/hospitals')}
+        >
+          <Image
+            source={{ uri: 'https://images.unsplash.com/photo-1524661135-423528f80456?w=800&q=80' }}
+            style={styles.mapBannerImage}
           />
-          <TouchableOpacity style={[styles.mapButton, { backgroundColor: bgCard }]}>
-            <FontAwesome5 name="map" size={14} color={textPrimary} />
-            <Text style={[styles.mapButtonText, { color: textPrimary }]}>View Full Map</Text>
-          </TouchableOpacity>
-        </View>
-
+          <View style={styles.mapBannerOverlay} />
+          <View style={styles.mapBannerContent}>
+            <Text style={styles.mapBannerEyebrow}>Map view</Text>
+            <Text style={styles.mapBannerTitle}>Open the full tracking map</Text>
+            <Text style={styles.mapBannerSubtitle}>Switch to the live ambulance tracking screen for route status and dispatch context.</Text>
+          </View>
+          <View style={styles.mapBannerButton}>
+            <FontAwesome5 name="map" size={14} color="#10212B" />
+            <Text style={styles.mapBannerButtonText}>Open map</Text>
+          </View>
+        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
@@ -228,342 +260,442 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 20,
-    paddingBottom: 40,
+    paddingBottom: 44,
   },
   header: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 10,
-    marginBottom: 20,
+    paddingTop: 8,
+    paddingBottom: 18,
   },
-  backButton: {
-    paddingRight: 10,
-  },
-  locationContainer: {
-    flexDirection: 'row',
+  circleButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+  },
+  headerTitleWrap: {
     flex: 1,
+    marginLeft: 14,
+  },
+  headerEyebrow: {
+    fontSize: 12,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 1.1,
+    marginBottom: 5,
   },
   headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#D9363E',
-    marginLeft: 4,
+    fontSize: 28,
+    fontWeight: '900',
+    fontFamily: Fonts.rounded,
   },
   avatarContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     overflow: 'hidden',
+    borderWidth: 1,
   },
   avatar: {
     width: '100%',
     height: '100%',
   },
-  searchSection: {
-    marginBottom: 20,
+  heroCard: {
+    borderWidth: 1,
+    borderRadius: 30,
+    padding: 22,
+    overflow: 'hidden',
+    marginBottom: 18,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.08,
+    shadowRadius: 18,
+    elevation: 4,
   },
-  searchBar: {
+  heroGlow: {
+    position: 'absolute',
+    borderRadius: 999,
+  },
+  heroGlowPrimary: {
+    width: 170,
+    height: 170,
+    top: -40,
+    right: -36,
+  },
+  heroGlowSecondary: {
+    width: 150,
+    height: 150,
+    bottom: -36,
+    left: -26,
+  },
+  heroEyebrow: {
+    fontSize: 12,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+    letterSpacing: 1.4,
+    marginBottom: 8,
+  },
+  heroTitle: {
+    fontSize: 32,
+    lineHeight: 39,
+    fontWeight: '900',
+    fontFamily: Fonts.rounded,
+    marginBottom: 12,
+    maxWidth: '92%',
+  },
+  heroSubtitle: {
+    fontSize: 15,
+    lineHeight: 23,
+    marginBottom: 18,
+  },
+  searchShell: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 15,
-    height: 50,
-    borderRadius: 25,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 5,
-    elevation: 2,
-    marginBottom: 15,
+    borderWidth: 1,
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    minHeight: 56,
   },
   searchInput: {
     flex: 1,
     marginLeft: 10,
-    fontSize: 14,
+    fontSize: 15,
+    paddingVertical: 16,
   },
-  filterRow: {
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    marginTop: 14,
+  },
+  filterChip: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  filterChipLight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
+    gap: 8,
+    paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 20,
-    marginRight: 10,
+    borderRadius: 999,
   },
-  filterChipLightText: {
-    fontWeight: 'bold',
-    marginLeft: 6,
-    fontSize: 14,
-  },
-  filterChipDark: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#00676E',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 20,
-  },
-  filterChipDarkText: {
-    color: '#FFF',
-    fontWeight: 'bold',
-    marginLeft: 6,
-    fontSize: 14,
-  },
-  emergenciesCard: {
-    borderRadius: 20,
-    padding: 20,
-    marginBottom: 20,
-    position: 'relative',
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2,
-  },
-  emergenciesIconBg: {
-    position: 'absolute',
-    right: -20,
-    top: -10,
-    opacity: 0.8,
-  },
-  emergenciesTitle: {
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
-  emergenciesSubtitle: {
-    color: '#D9363E',
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginTop: 2,
-  },
-  emergenciesBody: {
+  filterChipText: {
+    color: '#00676E',
     fontSize: 13,
-    marginTop: 8,
-    lineHeight: 18,
-    width: '80%',
+    fontWeight: '800',
   },
-  sosBanner: {
-    backgroundColor: '#D9363E',
-    borderRadius: 20,
+  activeChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#00676E',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 999,
+  },
+  activeChipText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  summaryRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 18,
+  },
+  summaryCard: {
+    flex: 1,
+    borderWidth: 1,
+    borderRadius: 22,
+    paddingHorizontal: 14,
+    paddingVertical: 16,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.06,
+    shadowRadius: 14,
+    elevation: 3,
+  },
+  summaryLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+    marginBottom: 8,
+  },
+  summaryValue: {
+    fontSize: 24,
+    fontWeight: '900',
+    marginBottom: 4,
+  },
+  summaryNote: {
+    fontSize: 12,
+    lineHeight: 18,
+  },
+  dispatchCard: {
+    borderRadius: 26,
     padding: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 25,
-    shadowColor: '#D9363E',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
-    elevation: 5,
+    alignItems: 'center',
+    gap: 16,
+    marginBottom: 22,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.24,
+    shadowRadius: 18,
+    elevation: 6,
   },
-  sosBannerTitle: {
-    color: '#FFF',
-    fontSize: 20,
-    fontWeight: 'bold',
+  dispatchEyebrow: {
+    color: 'rgba(255,255,255,0.72)',
+    fontSize: 12,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+    marginBottom: 6,
   },
-  sosBannerSubtitle: {
-    color: '#FFF',
-    fontSize: 13,
-    marginTop: 2,
-    opacity: 0.9,
+  dispatchTitle: {
+    color: '#FFFFFF',
+    fontSize: 21,
+    fontWeight: '900',
+    marginBottom: 8,
+    fontFamily: Fonts.rounded,
   },
-  liveBadge: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  liveBadgeText: {
-    color: '#FFF',
-    fontSize: 10,
-    fontWeight: 'bold',
+  dispatchSubtitle: {
+    color: 'rgba(255,255,255,0.88)',
+    fontSize: 14,
+    lineHeight: 20,
+    maxWidth: 250,
   },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 15,
+    marginBottom: 14,
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
+    fontSize: 20,
+    fontWeight: '900',
+    fontFamily: Fonts.rounded,
   },
-  legendContainer: {
-    flexDirection: 'row',
-  },
-  legendItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginLeft: 12,
-  },
-  legendDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    marginRight: 4,
-  },
-  legendText: {
+  sectionMeta: {
     fontSize: 12,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
   hospitalCard: {
-    borderRadius: 24,
-    marginBottom: 20,
+    borderWidth: 1,
+    borderRadius: 28,
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 3,
+    marginBottom: 18,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.07,
+    shadowRadius: 18,
+    elevation: 4,
   },
   cardImageContainer: {
-    height: 140,
-    width: '100%',
     position: 'relative',
+    height: 190,
   },
   cardImage: {
     width: '100%',
     height: '100%',
   },
-  tagsContainer: {
+  imageOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(16, 33, 43, 0.16)',
+  },
+  cardBadgeRow: {
     position: 'absolute',
-    top: 15,
-    left: 15,
+    top: 16,
+    left: 16,
+    right: 16,
     flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   tagLight: {
-    backgroundColor: 'rgba(213, 240, 242, 0.9)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    marginRight: 8,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
   tagLightText: {
     color: '#00676E',
-    fontSize: 10,
-    fontWeight: 'bold',
+    fontSize: 12,
+    fontWeight: '800',
+    textTransform: 'capitalize',
   },
-  tagRedLight: {
-    backgroundColor: 'rgba(252, 231, 231, 0.9)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
+  tagAlert: {
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
-  tagRedLightText: {
-    color: '#D9363E',
-    fontSize: 10,
-    fontWeight: 'bold',
+  tagAlertText: {
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  imageFooter: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    bottom: 16,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  distanceText: {
+    color: '#FFFFFF',
+    fontSize: 24,
+    fontWeight: '900',
+    fontFamily: Fonts.rounded,
+  },
+  etaText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '800',
   },
   cardBody: {
     padding: 20,
   },
-  cardHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
   hospitalName: {
-    fontSize: 16,
-    fontWeight: 'bold',
+    fontSize: 22,
+    fontWeight: '900',
+    fontFamily: Fonts.rounded,
+    marginBottom: 8,
   },
-  hospitalDistance: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#00676E',
-  },
-  cardAddressRow: {
+  addressRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 6,
+  },
+  addressText: {
+    fontSize: 13,
+    marginLeft: 6,
+  },
+  hospitalNote: {
+    fontSize: 13,
+    lineHeight: 20,
+    marginTop: 10,
     marginBottom: 16,
-  },
-  hospitalAddress: {
-    fontSize: 12,
-    marginLeft: 4,
-  },
-  hospitalEta: {
-    fontSize: 12,
-    fontWeight: 'bold',
   },
   statsRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 20,
+    gap: 10,
   },
-  statItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  statCard: {
     flex: 1,
-  },
-  statIconContainerLightBlue: {
-    width: 36,
-    height: 36,
+    borderWidth: 1,
     borderRadius: 18,
-    justifyContent: 'center',
+    padding: 14,
+    flexDirection: 'row',
+    gap: 10,
     alignItems: 'center',
-    marginRight: 10,
   },
-  statIconContainerLightRed: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#FCE7E7',
-    justifyContent: 'center',
+  statIconWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: 12,
     alignItems: 'center',
-    marginRight: 10,
+    justifyContent: 'center',
   },
   statLabel: {
-    fontSize: 10,
-    fontWeight: 'bold',
-    marginBottom: 2,
+    fontSize: 11,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+    marginBottom: 4,
   },
   statValue: {
-    fontSize: 12,
-    fontWeight: 'bold',
-  },
-  selectButton: {
-    backgroundColor: '#00676E',
-    borderRadius: 20,
-    height: 44,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  selectButtonText: {
-    color: '#FFF',
     fontSize: 14,
-    fontWeight: 'bold',
-    marginRight: 8,
+    fontWeight: '800',
+  },
+  actionRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 18,
+  },
+  primaryAction: {
+    flex: 1,
+    minHeight: 50,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primaryActionText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  secondaryAction: {
+    minWidth: 108,
+    borderRadius: 16,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingHorizontal: 16,
+  },
+  secondaryActionText: {
+    fontSize: 14,
+    fontWeight: '800',
   },
   mapBannerContainer: {
-    borderRadius: 24,
-    height: 160,
-    marginVertical: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'relative',
+    borderWidth: 1,
+    borderRadius: 28,
     overflow: 'hidden',
+    minHeight: 190,
+    marginTop: 4,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.07,
+    shadowRadius: 18,
+    elevation: 4,
   },
-  mapButton: {
-    flexDirection: 'row',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+  mapBannerImage: {
+    ...StyleSheet.absoluteFillObject,
+    width: undefined,
+    height: undefined,
   },
-  mapButtonText: {
-    marginLeft: 8,
+  mapBannerOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(16, 33, 43, 0.35)',
+  },
+  mapBannerContent: {
+    paddingTop: 24,
+    paddingHorizontal: 20,
+    paddingRight: 110,
+  },
+  mapBannerEyebrow: {
+    color: 'rgba(255,255,255,0.72)',
     fontSize: 12,
-    fontWeight: 'bold',
+    fontWeight: '800',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+    marginBottom: 8,
+  },
+  mapBannerTitle: {
+    color: '#FFFFFF',
+    fontSize: 24,
+    lineHeight: 30,
+    fontWeight: '900',
+    fontFamily: Fonts.rounded,
+    marginBottom: 10,
+  },
+  mapBannerSubtitle: {
+    color: 'rgba(255,255,255,0.86)',
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  mapBannerButton: {
+    position: 'absolute',
+    left: 20,
+    bottom: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  mapBannerButtonText: {
+    color: '#10212B',
+    fontSize: 13,
+    fontWeight: '800',
   },
 });
