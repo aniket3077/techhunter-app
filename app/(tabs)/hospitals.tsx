@@ -1,13 +1,47 @@
-import { StyleSheet, View, Text, TouchableOpacity, Image, Dimensions } from 'react-native';
+import { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from '@expo/vector-icons';
+import { FontAwesome5, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { AMBULANCE_DRIVERS_ENDPOINT } from '@/constants/api';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
-const { width: _width, height: _height } = Dimensions.get('window');
+type AmbulanceUnit = {
+  id: string;
+  driverName: string;
+  status: 'AVAILABLE' | 'DISPATCHED' | 'OFF_DUTY';
+  hospital: {
+    name: string;
+  } | null;
+  activeAssignmentCount: number;
+  recommendedAction: string;
+  currentAssignment: {
+    id: string;
+    status: string;
+    aiSeverity: string | null;
+  } | null;
+};
+
+type ApiResponse<T> = {
+  success: boolean;
+  data?: T;
+};
 
 export default function HospitalsScreen() {
+  const router = useRouter();
   const theme = useColorScheme() ?? 'light';
   const isDark = theme === 'dark';
+  const [units, setUnits] = useState<AmbulanceUnit[]>([]);
+  const [loadingUnits, setLoadingUnits] = useState(true);
+  const [unitsError, setUnitsError] = useState<string | null>(null);
 
   const bottomSheetBg = isDark ? '#121C21' : '#CFD6DB';
   const textPrimary = isDark ? '#FFFFFF' : '#1A1A1A';
@@ -16,82 +50,149 @@ export default function HospitalsScreen() {
   const iconMuted = isDark ? '#FFF' : '#1A1A1A';
   const trafficBg = isDark ? 'rgba(30, 41, 49, 0.95)' : 'rgba(216, 230, 236, 0.95)';
 
+  const loadUnits = async () => {
+    try {
+      const response = await fetch(AMBULANCE_DRIVERS_ENDPOINT, {
+        headers: { Accept: 'application/json' },
+      });
+
+      if (!response.ok) {
+        throw new Error('Unable to load ambulance tracking data.');
+      }
+
+      const payload = (await response.json()) as ApiResponse<AmbulanceUnit[]>;
+      setUnits(payload.data ?? []);
+      setUnitsError(null);
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Unable to load ambulance tracking data.';
+      setUnitsError(message);
+    } finally {
+      setLoadingUnits(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadUnits();
+  }, []);
+
+  const primaryUnit =
+    units.find((unit) => unit.status === 'DISPATCHED') ??
+    units.find((unit) => unit.status === 'AVAILABLE') ??
+    units[0] ??
+    null;
+
+  const availableUnits = units.filter((unit) => unit.status === 'AVAILABLE').length;
+  const activeUnits = units.filter((unit) => unit.status === 'DISPATCHED').length;
+
+  const statusTitle = primaryUnit
+    ? primaryUnit.status === 'DISPATCHED'
+      ? `${primaryUnit.driverName} is en route`
+      : primaryUnit.status === 'AVAILABLE'
+        ? 'Closest unit ready for dispatch'
+        : 'Responder currently off duty'
+    : 'Waiting for live unit sync';
+
+  const trackingLabel = primaryUnit
+    ? `Tracking ID: ${primaryUnit.id.slice(0, 8).toUpperCase()}`
+    : 'Tracking ID: SYNCING';
+
   return (
     <View style={styles.container}>
-      {/* Background Map Image Placeholder */}
-      <Image 
-        source={{ uri: 'https://images.unsplash.com/photo-1524661135-423528f80456?w=800&q=80' }} 
+      <Image
+        source={{ uri: 'https://images.unsplash.com/photo-1524661135-423528f80456?w=800&q=80' }}
         style={StyleSheet.absoluteFillObject}
         blurRadius={1}
       />
-      
-      {/* Overlay to darken map slightly */}
+
       <View style={styles.mapOverlay} />
 
       <SafeAreaView style={styles.safeArea}>
-        {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity style={[styles.backButton, isDark && { backgroundColor: 'rgba(30, 41, 49, 0.85)' }]}>
+          <TouchableOpacity
+            style={[styles.backButton, isDark && { backgroundColor: 'rgba(30, 41, 49, 0.85)' }]}
+            onPress={() => router.back()}
+          >
             <Ionicons name="arrow-back" size={24} color={iconMuted} />
           </TouchableOpacity>
           <Text style={[styles.headerTitle, isDark && { color: '#FFF' }]}>Ambulance Tracking</Text>
-          <View style={styles.profileImageContainer}>
-            <Image source={{ uri: 'https://i.pravatar.cc/100?img=11' }} style={styles.profileImage} />
-          </View>
+          <TouchableOpacity
+            style={[styles.refreshHeaderButton, isDark && { backgroundColor: 'rgba(30, 41, 49, 0.85)' }]}
+            onPress={() => void loadUnits()}
+          >
+            {loadingUnits ? (
+              <ActivityIndicator size="small" color={isDark ? '#FFF' : '#008282'} />
+            ) : (
+              <Ionicons name="refresh" size={20} color={isDark ? '#FFF' : '#008282'} />
+            )}
+          </TouchableOpacity>
         </View>
 
-        {/* Traffic Alert */}
         <View style={[styles.trafficAlertContainer, { backgroundColor: trafficBg }]}>
           <View style={[styles.trafficIconContainer, isDark && { backgroundColor: '#008282' }]}>
             <MaterialCommunityIcons name="traffic-light" size={20} color={isDark ? '#FFF' : '#000'} />
           </View>
           <View style={styles.trafficTextContainer}>
-            <Text style={[styles.trafficTitle, { color: textPrimary }]}>Heavy traffic on Main St</Text>
-            <Text style={[styles.trafficSubtitle, { color: textSecondary }]}>Rerouting via High Ave to save 3 mins</Text>
+            <Text style={[styles.trafficTitle, { color: textPrimary }]}>
+              {primaryUnit ? primaryUnit.recommendedAction : 'Connecting to dispatch stream'}
+            </Text>
+            <Text style={[styles.trafficSubtitle, { color: textSecondary }]}>
+              {primaryUnit?.currentAssignment
+                ? `Current case severity: ${primaryUnit.currentAssignment.aiSeverity ?? 'ANALYZING'}`
+                : 'Pull to refresh if backend data has just started.'}
+            </Text>
           </View>
         </View>
 
-        {/* Floating Map Action Buttons */}
         <View style={styles.mapActions}>
-          <TouchableOpacity style={[styles.mapActionButton, isDark && { backgroundColor: '#1E2931' }]}>
-            <Ionicons name="locate-outline" size={22} color={isDark ? '#FFF' : '#008282'} />
+          <TouchableOpacity
+            style={[styles.mapActionButton, isDark && { backgroundColor: '#1E2931' }]}
+            onPress={() => void loadUnits()}
+          >
+            <Ionicons name="radio-outline" size={22} color={isDark ? '#FFF' : '#008282'} />
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.mapActionButton, isDark && { backgroundColor: '#1E2931' }]}>
-            <Ionicons name="layers-outline" size={22} color={isDark ? '#FFF' : '#6A4C4C'} />
-          </TouchableOpacity>
+          <View style={[styles.mapActionButton, isDark && { backgroundColor: '#1E2931' }]}>
+            <Text style={[styles.mapActionCount, { color: isDark ? '#FFF' : '#6A4C4C' }]}>{units.length}</Text>
+          </View>
         </View>
 
-        {/* Map Pin */}
         <View style={styles.mapPin}>
           <View style={styles.mapPinInner}>
             <Ionicons name="location" size={16} color="#FFF" />
           </View>
         </View>
 
-        {/* Bottom Sheet */}
         <View style={[styles.bottomSheet, { backgroundColor: bottomSheetBg }]}>
-          {/* ETA Section */}
           <View style={styles.etaContainer}>
-            <Text style={styles.etaLabel}>E T A</Text>
+            <Text style={styles.etaLabel}>LIVE UNITS</Text>
             <View style={styles.timeContainer}>
-              <Text style={[styles.timeTextBig, { color: textPrimary }]}>04</Text>
+              <Text style={[styles.timeTextBig, { color: textPrimary }]}>
+                {String(availableUnits).padStart(2, '0')}
+              </Text>
               <Text style={[styles.timeColon, { color: textSecondary }]}>:</Text>
-              <Text style={[styles.timeTextBig, { color: textPrimary }]}>32</Text>
+              <Text style={[styles.timeTextBig, { color: textPrimary }]}>
+                {String(activeUnits).padStart(2, '0')}
+              </Text>
             </View>
-            <Text style={[styles.minutesLeft, { color: textSecondary }]}>MINUTES LEFT</Text>
+            <Text style={[styles.minutesLeft, { color: textSecondary }]}>READY / ACTIVE</Text>
             <View style={[styles.divider, isDark && { backgroundColor: 'rgba(255,255,255,0.1)' }]} />
           </View>
 
-          {/* Status Section */}
           <View style={styles.statusContainer}>
             <View style={styles.statusHeader}>
-              <Text style={[styles.statusTitle, { color: textPrimary }]}>Ambulance is Arriving</Text>
+              <Text style={[styles.statusTitle, { color: textPrimary }]}>{statusTitle}</Text>
               <FontAwesome5 name="star-of-life" size={24} color="#D9363E" />
             </View>
-            <Text style={[styles.trackingId, isDark && { color: '#6EE7E7' }]}>Tracking ID: NY-AMB-2901</Text>
+            <Text style={[styles.trackingId, isDark && { color: '#6EE7E7' }]}>{trackingLabel}</Text>
           </View>
 
-          {/* Paramedic Profile Card */}
+          {unitsError ? (
+            <View style={styles.errorBanner}>
+              <MaterialCommunityIcons name="alert-circle-outline" size={18} color="#D9363E" />
+              <Text style={styles.errorText}>{unitsError}</Text>
+            </View>
+          ) : null}
+
           <View style={[styles.paramedicCard, { backgroundColor: cardBg }]}>
             <View style={styles.paramedicInfo}>
               <View style={styles.paramedicAvatarContainer}>
@@ -101,24 +202,43 @@ export default function HospitalsScreen() {
                 </View>
               </View>
               <View style={styles.paramedicText}>
-                <Text style={[styles.paramedicName, { color: textPrimary }]}>David{"\n"}Chen</Text>
-                <Text style={[styles.paramedicRole, { color: textSecondary }]}>Senior{"\n"}Paramedic</Text>
+                <Text style={[styles.paramedicName, { color: textPrimary }]}>
+                  {primaryUnit?.driverName ?? 'Dispatch'}{'\n'}
+                  {primaryUnit ? 'Lead Unit' : 'Network'}
+                </Text>
+                <Text style={[styles.paramedicRole, { color: textSecondary }]}>
+                  {primaryUnit?.hospital?.name ?? 'Hospital assignment pending'}
+                </Text>
+                <Text style={[styles.paramedicMeta, { color: textSecondary }]}>
+                  {primaryUnit
+                    ? `Assignments: ${primaryUnit.activeAssignmentCount}`
+                    : 'Waiting for ambulance data'}
+                </Text>
               </View>
             </View>
             <View style={styles.paramedicActions}>
-              <TouchableOpacity style={styles.actionButton}>
+              <TouchableOpacity
+                style={styles.actionButton}
+                onPress={() =>
+                  Alert.alert('Driver Line', 'Driver phone numbers are not available from the current API yet.')
+                }
+              >
                 <Ionicons name="call" size={20} color="#008282" />
               </TouchableOpacity>
-              <TouchableOpacity style={styles.actionButtonDark}>
+              <TouchableOpacity
+                style={styles.actionButtonDark}
+                onPress={() =>
+                  Alert.alert('Dispatch Chat', 'Secure responder chat can be added once driver messaging is connected.')
+                }
+              >
                 <Ionicons name="chatbubble-ellipses" size={20} color="#FFF" />
               </TouchableOpacity>
             </View>
           </View>
 
-          {/* Emergency SOS Button */}
-          <TouchableOpacity style={styles.sosButton}>
-            <Text style={styles.sosIconText}>SOS</Text>
-            <Text style={styles.sosButtonText}>EMERGENCY HELP</Text>
+          <TouchableOpacity style={styles.sosButton} onPress={() => router.push('/activity')}>
+            <Text style={styles.sosIconText}>LIVE</Text>
+            <Text style={styles.sosButtonText}>OPEN EMERGENCY FEED</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -129,11 +249,11 @@ export default function HospitalsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1E2B33', 
+    backgroundColor: '#1E2B33',
   },
   mapOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(30, 43, 51, 0.4)', 
+    backgroundColor: 'rgba(30, 43, 51, 0.4)',
   },
   safeArea: {
     flex: 1,
@@ -155,22 +275,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  refreshHeaderButton: {
+    width: 44,
+    height: 44,
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   headerTitle: {
     fontSize: 18,
     fontWeight: 'bold',
     color: '#D9363E',
-  },
-  profileImageContainer: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 2,
-    borderColor: '#D9363E',
-    overflow: 'hidden',
-  },
-  profileImage: {
-    width: '100%',
-    height: '100%',
   },
   trafficAlertContainer: {
     flexDirection: 'row',
@@ -222,6 +338,10 @@ const styles = StyleSheet.create({
     shadowRadius: 5,
     elevation: 4,
   },
+  mapActionCount: {
+    fontSize: 15,
+    fontWeight: '900',
+  },
   mapPin: {
     position: 'absolute',
     top: '40%',
@@ -248,7 +368,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 40,
     paddingHorizontal: 28,
     paddingTop: 30,
-    paddingBottom: 100, 
+    paddingBottom: 100,
     marginTop: 'auto',
   },
   etaContainer: {
@@ -291,7 +411,7 @@ const styles = StyleSheet.create({
     marginTop: 25,
   },
   statusContainer: {
-    marginBottom: 25,
+    marginBottom: 16,
   },
   statusHeader: {
     flexDirection: 'row',
@@ -299,14 +419,33 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statusTitle: {
+    flex: 1,
     fontSize: 22,
     fontWeight: 'bold',
+    paddingRight: 12,
   },
   trackingId: {
     fontSize: 14,
     color: '#008282',
     fontWeight: '700',
     marginTop: 6,
+  },
+  errorBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FCE7E7',
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    marginBottom: 16,
+    gap: 8,
+  },
+  errorText: {
+    flex: 1,
+    color: '#B42318',
+    fontSize: 12,
+    fontWeight: '600',
+    lineHeight: 18,
   },
   paramedicCard: {
     borderRadius: 24,
@@ -319,6 +458,8 @@ const styles = StyleSheet.create({
   paramedicInfo: {
     flexDirection: 'row',
     alignItems: 'center',
+    flex: 1,
+    paddingRight: 16,
   },
   paramedicAvatarContainer: {
     position: 'relative',
@@ -343,6 +484,7 @@ const styles = StyleSheet.create({
   },
   paramedicText: {
     justifyContent: 'center',
+    flex: 1,
   },
   paramedicName: {
     fontSize: 15,
@@ -353,6 +495,12 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
     lineHeight: 18,
+    marginTop: 2,
+  },
+  paramedicMeta: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 4,
   },
   paramedicActions: {
     flexDirection: 'row',
