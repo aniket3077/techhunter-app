@@ -1,17 +1,116 @@
-import { StyleSheet, View, Text, ScrollView, TouchableOpacity, Image } from 'react-native';
+import { StyleSheet, View, Text, ScrollView, TouchableOpacity, Image, Alert, ActivityIndicator, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from '@expo/vector-icons';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useState } from 'react';
+import * as Location from 'expo-location';
+import { SOS_ENDPOINT } from '@/constants/api';
 
 export default function ActivityScreen() {
   const theme = useColorScheme() ?? 'light';
   const isDark = theme === 'dark';
+  const [sendingSOS, setSendingSOS] = useState(false);
+  const [firstAidModalVisible, setFirstAidModalVisible] = useState(false);
 
   const bgMain = isDark ? '#0A1217' : '#F3F9FF';
   const bgCard = isDark ? '#1E2931' : '#FFF';
   const bgHeader = isDark ? '#121C21' : '#FFF';
   const textPrimary = isDark ? '#FFFFFF' : '#1A1A1A';
   const textSecondary = isDark ? '#9AABBA' : '#6A6A6A';
+
+  const handleSOS = async () => {
+    try {
+      setSendingSOS(true);
+      
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert('Location Required', 'Please enable location permissions to send an accurate emergency alert.');
+        return;
+      }
+
+      const location = await Location.getCurrentPositionAsync({});
+      const { latitude, longitude } = location.coords;
+
+      const response = await fetch(SOS_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userPhone: '+15551234567',
+          userName: 'Emergency User',
+          locationLat: latitude,
+          locationLng: longitude,
+          aiSeverity: 'HIGH',
+          aiDescription: 'Emergency SOS triggered from mobile app',
+        }),
+      });
+
+      if (response.ok) {
+        Alert.alert(
+          'Emergency Alert Sent',
+          'Help is on the way! Your location has been shared with emergency services.',
+          [{ text: 'OK' }]
+        );
+      } else {
+        throw new Error('Failed to send emergency alert');
+      }
+    } catch (error) {
+      console.error('SOS Error:', error);
+      Alert.alert('Emergency Alert Failed', 'Unable to send SOS. Please call emergency services directly: 911');
+    } finally {
+      setSendingSOS(false);
+    }
+  };
+
+  const firstAidData = [
+    {
+      title: 'CPR',
+      icon: 'heart-pulse',
+      steps: [
+        'Check if the person is responsive',
+        'Call emergency services immediately',
+        'Start chest compressions: 100-120 per minute',
+        'Push hard and fast in center of chest',
+        'Give 2 rescue breaths after every 30 compressions',
+        'Continue until help arrives'
+      ]
+    },
+    {
+      title: 'Bleeding',
+      icon: 'band-aid',
+      steps: [
+        'Apply direct pressure to wound',
+        'Use clean cloth or bandage',
+        'Elevate the injured area above heart level',
+        'Apply pressure for at least 10 minutes',
+        'Do not remove embedded objects',
+        'Seek medical attention if bleeding is severe'
+      ]
+    },
+    {
+      title: 'Choking',
+      icon: 'hands-helping',
+      steps: [
+        'Ask: "Are you choking?"',
+        'If they can\'t speak, perform Heimlich maneuver',
+        'Stand behind person, wrap arms around waist',
+        'Make fist above belly button, grab with other hand',
+        'Pull upward sharply 6-10 times',
+        'Continue until object is expelled or help arrives'
+      ]
+    },
+    {
+      title: 'Burns',
+      icon: 'fire-extinguisher',
+      steps: [
+        'Cool the burn under cool (not cold) water',
+        'Keep under water for 10-20 minutes',
+        'Remove jewelry or tight items',
+        'Do not break blisters',
+        'Do not apply butter or ointments',
+        'Cover with sterile gauze bandage'
+      ]
+    }
+  ];
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: bgMain }]} edges={['top']}>
@@ -38,23 +137,56 @@ export default function ActivityScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* SOS Card */}
         <View style={[styles.sosCard, { backgroundColor: bgCard }]}>
-          <View style={[styles.sosCircleOuter, isDark && { backgroundColor: 'rgba(217, 54, 62, 0.15)' }]}>
+          <TouchableOpacity 
+            style={[styles.sosCircleOuter, isDark && { backgroundColor: 'rgba(217, 54, 62, 0.15)' }]} 
+            onPress={handleSOS}
+            disabled={sendingSOS}
+          >
             <View style={styles.sosCircleInner}>
-              <MaterialCommunityIcons name="comment-text-outline" size={32} color="#FFF" />
-              <Text style={styles.sosTextBig}>SOS</Text>
+              {sendingSOS ? (
+                <ActivityIndicator size="large" color="#FFF" />
+              ) : (
+                <>
+                  <MaterialCommunityIcons name="phone-alert" size={32} color="#FFF" />
+                  <Text style={styles.sosTextBig}>SOS</Text>
+                </>
+              )}
             </View>
-          </View>
+          </TouchableOpacity>
           
-          <Text style={[styles.sosCardTitle, { color: textPrimary }]}>Send SOS via SMS</Text>
+          <Text style={[styles.sosCardTitle, { color: textPrimary }]}>
+            {sendingSOS ? 'Sending Emergency Alert...' : 'Send Emergency Alert'}
+          </Text>
           <Text style={[styles.sosCardSubtitle, { color: textSecondary }]}>
-            Alert emergency services and contacts with your precise data even without cellular data.
+            Tap the red button to alert emergency services with your GPS location.
           </Text>
 
           <View style={[styles.gpsPill, isDark && { backgroundColor: 'rgba(217, 54, 62, 0.2)' }]}>
             <MaterialCommunityIcons name="crosshairs-gps" size={16} color="#D9363E" />
-            <Text style={styles.gpsPillText}>Auto-sharing GPS coordinates via SMS</Text>
+            <Text style={styles.gpsPillText}>Live GPS tracking enabled</Text>
           </View>
         </View>
+
+        {/* First Aid Help Button */}
+        <TouchableOpacity 
+          style={[styles.firstAidCard, { backgroundColor: isDark ? '#1E2931' : '#FFF' }]} 
+          onPress={() => setFirstAidModalVisible(true)}
+        >
+          <View style={styles.actionCardLeft}>
+            <View style={[styles.iconBoxRed, isDark && { backgroundColor: 'rgba(217, 54, 62, 0.2)' }]}>
+              <FontAwesome5 name="first-aid" size={24} color="#D9363E" />
+            </View>
+            <View>
+              <Text style={[styles.actionSubtitleDark, isDark && { color: 'rgba(255, 255, 255, 0.7)' }]}>
+                EMERGENCY GUIDE
+              </Text>
+              <Text style={[styles.actionTitleDark, isDark && { color: '#FFF' }]}>
+                First Aid Help
+              </Text>
+            </View>
+          </View>
+          <Ionicons name="chevron-forward" size={24} color={isDark ? '#FFF' : '#00676E'} />
+        </TouchableOpacity>
 
         {/* Quick Dial Card */}
         <TouchableOpacity style={styles.quickDialCard} activeOpacity={0.8}>
@@ -79,6 +211,51 @@ export default function ActivityScreen() {
           </View>
           <Ionicons name="chevron-forward" size={24} color={isDark ? '#FFF' : '#00676E'} />
         </TouchableOpacity>
+
+        {/* First Aid Modal */}
+        <Modal
+          animationType="slide"
+          transparent={true}
+          visible={firstAidModalVisible}
+          onRequestClose={() => setFirstAidModalVisible(false)}
+        >
+          <View style={[styles.modalOverlay, { backgroundColor: isDark ? 'rgba(0,0,0,0.9)' : 'rgba(0,0,0,0.7)' }]}>
+            <View style={[styles.modalContent, { backgroundColor: bgCard }]}>
+              <View style={styles.modalHeader}>
+                <Text style={[styles.modalTitle, { color: textPrimary }]}>First Aid Guide</Text>
+                <TouchableOpacity onPress={() => setFirstAidModalVisible(false)}>
+                  <Ionicons name="close" size={28} color={textSecondary} />
+                </TouchableOpacity>
+              </View>
+              
+              <ScrollView showsVerticalScrollIndicator={false} style={styles.modalScroll}>
+                {firstAidData.map((item, index) => (
+                  <View key={index} style={[styles.firstAidItem, { borderBottomColor: isDark ? '#2A3A40' : '#E0E0E0' }]}>
+                    <View style={styles.firstAidHeader}>
+                      <View style={[styles.firstAidIcon, { backgroundColor: isDark ? '#2A3A40' : '#FCE7E7' }]}>
+                        <FontAwesome5 name={item.icon} size={20} color="#D9363E" />
+                      </View>
+                      <Text style={[styles.firstAidTitle, { color: textPrimary }]}>{item.title}</Text>
+                    </View>
+                    {item.steps.map((step, stepIndex) => (
+                      <View key={stepIndex} style={styles.stepRow}>
+                        <Text style={styles.stepNumber}>{stepIndex + 1}.</Text>
+                        <Text style={[styles.stepText, { color: textSecondary }]}>{step}</Text>
+                      </View>
+                    ))}
+                  </View>
+                ))}
+                
+                <View style={styles.disclaimerBox}>
+                  <MaterialCommunityIcons name="information" size={20} color="#D9363E" />
+                  <Text style={[styles.disclaimerText, { color: textSecondary }]}>
+                    This guide is for emergency situations only. Always call professional medical help when available.
+                  </Text>
+                </View>
+              </ScrollView>
+            </View>
+          </View>
+        </Modal>
 
         {/* Offline Instructions */}
         <View style={[styles.instructionsCard, { backgroundColor: bgCard }]}>
@@ -396,5 +573,92 @@ const styles = StyleSheet.create({
   cachedMapText: {
     fontSize: 14,
     fontWeight: 'bold',
+  },
+  firstAidCard: {
+    borderRadius: 20,
+    paddingHorizontal: 20,
+    paddingVertical: 22,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 15,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 5,
+    elevation: 2,
+  },
+  iconBoxRed: {
+    width: 50,
+    height: 50,
+    borderRadius: 12,
+    backgroundColor: '#FCE7E7',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 16,
+  },
+  modalOverlay: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  modalContent: {
+    width: '100%',
+    maxHeight: '80%',
+    borderRadius: 24,
+    padding: 20,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  modalScroll: {
+    maxHeight: '70%',
+  },
+  firstAidItem: {
+    borderBottomWidth: 1,
+    paddingVertical: 16,
+  },
+  firstAidHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  firstAidIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  firstAidTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  stepRow: {
+    flexDirection: 'row',
+    marginBottom: 8,
+    paddingLeft: 52,
+  },
+  disclaimerBox: {
+    flexDirection: 'row',
+    backgroundColor: 'rgba(217, 54, 62, 0.1)',
+    borderRadius: 12,
+    padding: 16,
+    marginTop: 20,
+    gap: 12,
+  },
+  disclaimerText: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 18,
   },
 });

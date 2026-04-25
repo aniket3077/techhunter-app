@@ -2,14 +2,21 @@ import { StyleSheet, View, Text, ScrollView, TouchableOpacity, Image, Switch, Ap
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from '@expo/vector-icons';
 import { useState } from 'react';
+import { useRouter } from 'expo-router';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export default function ProfileScreen() {
   const [offlineMode, setOfflineMode] = useState(true);
+  const router = useRouter();
   
   // Use the hook to listen to actual system/app theme variations actively!
   const theme = useColorScheme() ?? 'light';
   const isDark = theme === 'dark';
+
+  const handleSignOut = () => {
+    // TODO: Clear authentication tokens/storage here
+    router.replace('/(auth)/login');
+  };
 
   const toggleTheme = (val: boolean) => {
     Appearance.setColorScheme(val ? 'dark' : 'light');
@@ -182,7 +189,10 @@ export default function ProfileScreen() {
         </View>
 
         {/* Logout */}
-        <TouchableOpacity style={[styles.logoutButton, { backgroundColor: bgCard, borderColor: isDark ? '#D9363E' : '#FCE7E7' }]}>
+        <TouchableOpacity 
+          style={[styles.logoutButton, { backgroundColor: bgCard, borderColor: isDark ? '#D9363E' : '#FCE7E7' }]}
+          onPress={handleSignOut}
+        >
           <Ionicons name="log-out-outline" size={22} color="#D9363E" style={{ marginRight: 8 }} />
           <Text style={styles.logoutText}>Sign Out Securely</Text>
         </TouchableOpacity>

@@ -1,11 +1,15 @@
-import { StyleSheet, View, Text, ScrollView, TouchableOpacity, Image } from 'react-native';
+import { StyleSheet, View, Text, ScrollView, TouchableOpacity, Image, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useState } from 'react';
+import * as Location from 'expo-location';
+import { SOS_ENDPOINT } from '@/constants/api';
 
 export default function DashboardScreen() {
   const router = useRouter();
+  const [sendingSOS, setSendingSOS] = useState(false);
   
   const theme = useColorScheme() ?? 'light';
   const isDark = theme === 'dark';
@@ -18,6 +22,69 @@ export default function DashboardScreen() {
   const bgTeal = isDark ? '#004C53' : '#D5F0F2';
   const bgRedLight = isDark ? 'rgba(217, 54, 62, 0.2)' : '#FCE7E7';
   const bgGrey = isDark ? '#2A3A40' : '#E0E6ED';
+
+  const handleSOS = async () => {
+    try {
+      setSendingSOS(true);
+      
+      // Request location permissions
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert(
+          'Location Required',
+          'Please enable location permissions to send an accurate emergency alert.',
+          [{ text: 'OK' }]
+        );
+        return;
+      }
+
+      // Get current location
+      const location = await Location.getCurrentPositionAsync({});
+      const { latitude, longitude } = location.coords;
+
+      // Send SOS to backend
+      const response = await fetch(SOS_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          userPhone: '+15551234567', // TODO: Get from user profile
+          userName: 'Emergency User', // TODO: Get from user profile
+          locationLat: latitude,
+          locationLng: longitude,
+          aiSeverity: 'HIGH',
+          aiDescription: 'Emergency SOS triggered from mobile app',
+        }),
+      });
+
+      if (response.ok) {
+        await response.json();
+        Alert.alert(
+          'Emergency Alert Sent',
+          'Help is on the way! Your location has been shared with emergency services.',
+          [
+            { 
+              text: 'View Status', 
+              onPress: () => router.push('/activity')
+            },
+            { text: 'OK', style: 'cancel' }
+          ]
+        );
+      } else {
+        throw new Error('Failed to send emergency alert');
+      }
+    } catch (error) {
+      console.error('SOS Error:', error);
+      Alert.alert(
+        'Emergency Alert Failed',
+        'Unable to send SOS. Please call emergency services directly: 911',
+        [{ text: 'OK' }]
+      );
+    } finally {
+      setSendingSOS(false);
+    }
+  };
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: bgMain }]}>
@@ -35,15 +102,27 @@ export default function DashboardScreen() {
 
         {/* SOS Section */}
         <View style={styles.sosContainer}>
-          <TouchableOpacity style={styles.sosButton} activeOpacity={0.8} onPress={() => router.push('/activity')}>
-            <MaterialCommunityIcons name="asterisk" size={48} color="#FFF" />
-            <Text style={styles.sosText}>SOS</Text>
-            
-            <View style={[styles.micButton, { borderColor: bgMain }]}>
-              <Ionicons name="mic" size={24} color="#FFF" />
-            </View>
+          <TouchableOpacity 
+            style={styles.sosButton} 
+            activeOpacity={0.8} 
+            onPress={handleSOS}
+            disabled={sendingSOS}
+          >
+            {sendingSOS ? (
+              <ActivityIndicator size="large" color="#FFF" />
+            ) : (
+              <>
+                <MaterialCommunityIcons name="asterisk" size={48} color="#FFF" />
+                <Text style={styles.sosText}>SOS</Text>
+                <View style={[styles.micButton, { borderColor: bgMain }]}>
+                  <Ionicons name="mic" size={24} color="#FFF" />
+                </View>
+              </>
+            )}
           </TouchableOpacity>
-          <Text style={[styles.sosSubtext, isDark && { color: '#FFF' }]}>Tap for Immediate Assistance</Text>
+          <Text style={[styles.sosSubtext, isDark && { color: '#FFF' }]}>
+            {sendingSOS ? 'Sending Emergency Alert...' : 'Tap for Immediate Assistance'}
+          </Text>
         </View>
 
         {/* Live Location Card */}
