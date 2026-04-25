@@ -1,37 +1,53 @@
 import { StyleSheet, View, Text, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export default function DashboardScreen() {
+  const router = useRouter();
+  
+  const theme = useColorScheme() ?? 'light';
+  const isDark = theme === 'dark';
+
+  const bgMain = isDark ? '#121C21' : '#F7F9FC';
+  const bgCard = isDark ? '#1E2931' : '#FFF';
+  const bgCardSecondary = isDark ? '#2A3A40' : '#B4C0C7';
+  const textPrimary = isDark ? '#FFFFFF' : '#2A3A40';
+  const textSecondary = isDark ? '#9AABBA' : '#6B7A82';
+  const bgTeal = isDark ? '#004C53' : '#D5F0F2';
+  const bgRedLight = isDark ? 'rgba(217, 54, 62, 0.2)' : '#FCE7E7';
+  const bgGrey = isDark ? '#2A3A40' : '#E0E6ED';
+
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: bgMain }]}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.locationContainer}>
             <Ionicons name="location-sharp" size={24} color="#D9363E" />
-            <Text style={styles.headerTitle}>Medical Hub</Text>
+            <Text style={[styles.headerTitle, isDark && { color: '#FFF' }]}>Medical Hub</Text>
           </View>
-          <View style={styles.avatarContainer}>
+          <View style={[styles.avatarContainer, { backgroundColor: bgGrey }]}>
             <Image source={{ uri: 'https://i.pravatar.cc/100?img=11' }} style={styles.avatar} />
           </View>
         </View>
 
         {/* SOS Section */}
         <View style={styles.sosContainer}>
-          <TouchableOpacity style={styles.sosButton} activeOpacity={0.8}>
+          <TouchableOpacity style={styles.sosButton} activeOpacity={0.8} onPress={() => router.push('/activity')}>
             <MaterialCommunityIcons name="asterisk" size={48} color="#FFF" />
             <Text style={styles.sosText}>SOS</Text>
             
-            <View style={styles.micButton}>
+            <View style={[styles.micButton, { borderColor: bgMain }]}>
               <Ionicons name="mic" size={24} color="#FFF" />
             </View>
           </TouchableOpacity>
-          <Text style={styles.sosSubtext}>Tap for Immediate Assistance</Text>
+          <Text style={[styles.sosSubtext, isDark && { color: '#FFF' }]}>Tap for Immediate Assistance</Text>
         </View>
 
         {/* Live Location Card */}
-        <View style={styles.locationCard}>
+        <View style={[styles.locationCard, { backgroundColor: bgCardSecondary }]}>
           <View style={styles.liveBadge}>
             <View style={styles.liveDot} />
             <Text style={styles.liveBadgeText}>LIVE LOCATION</Text>
@@ -41,30 +57,30 @@ export default function DashboardScreen() {
           </View>
           
           {/* Map placeholder */}
-          <MaterialCommunityIcons name="map-marker-path" size={80} color="#E0E6ED" style={styles.mapIcon} />
+          <MaterialCommunityIcons name="map-marker-path" size={80} color={isDark ? '#3E505B' : '#E0E6ED'} style={styles.mapIcon} />
 
-          <View style={styles.ambulancesInfo}>
+          <View style={[styles.ambulancesInfo, { backgroundColor: bgCard }]}>
             <MaterialCommunityIcons name="ambulance" size={24} color="#D9363E" />
             <View style={styles.ambulancesTextContainer}>
-              <Text style={styles.ambulancesTitle}>12 Ambulances nearby</Text>
-              <Text style={styles.ambulancesSubtitle}>Estimated arrival: 4-6 mins</Text>
+              <Text style={[styles.ambulancesTitle, { color: textPrimary }]}>12 Ambulances nearby</Text>
+              <Text style={[styles.ambulancesSubtitle, { color: textSecondary }]}>Estimated arrival: 4-6 mins</Text>
             </View>
           </View>
         </View>
 
         {/* Vitals Check Card */}
-        <View style={styles.vitalsCard}>
+        <View style={[styles.vitalsCard, { backgroundColor: bgCard }]}>
           <View style={styles.vitalsHeader}>
-            <Ionicons name="heart" size={20} color="#00676E" />
-            <Text style={styles.vitalsTitle}>Vitals Check</Text>
+            <Ionicons name="heart" size={20} color={isDark ? '#FFF' : '#00676E'} />
+            <Text style={[styles.vitalsTitle, { color: textPrimary }]}>Vitals Check</Text>
           </View>
           
           <View style={styles.bpmContainer}>
-            <Text style={styles.bpmValue}>72</Text>
-            <Text style={styles.bpmLabel}>BPM</Text>
+            <Text style={[styles.bpmValue, { color: textPrimary }]}>72</Text>
+            <Text style={[styles.bpmLabel, { color: textSecondary }]}>BPM</Text>
           </View>
 
-          <View style={styles.chartContainer}>
+          <View style={[styles.chartContainer, { backgroundColor: isDark ? '#121C21' : '#EAF6F7' }]}>
             <View style={[styles.bar, { height: 15 }]} />
             <View style={[styles.bar, { height: 25 }]} />
             <View style={[styles.bar, { height: 20 }]} />
@@ -73,52 +89,52 @@ export default function DashboardScreen() {
             <View style={[styles.bar, { height: 15 }]} />
           </View>
           
-          <View style={styles.stableBadge}>
-            <Text style={styles.stableBadgeText}>STABLE</Text>
+          <View style={[styles.stableBadge, { backgroundColor: bgTeal }]}>
+            <Text style={[styles.stableBadgeText, isDark && { color: '#FFF' }]}>STABLE</Text>
           </View>
         </View>
 
         {/* Grid Menu */}
         <View style={styles.gridContainer}>
-          <TouchableOpacity style={styles.gridItem}>
-            <View style={[styles.gridIconContainer, { backgroundColor: '#FCE7E7' }]}>
+          <TouchableOpacity style={[styles.gridItem, { backgroundColor: bgCard }]} onPress={() => router.push('/hospitals')}>
+            <View style={[styles.gridIconContainer, { backgroundColor: bgRedLight }]}>
               <MaterialCommunityIcons name="ambulance" size={24} color="#D9363E" />
             </View>
-            <Text style={styles.gridItemText}>Book{"\n"}Ambulance</Text>
+            <Text style={[styles.gridItemText, { color: textPrimary }]}>Book{"\n"}Ambulance</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.gridItem}>
-            <View style={[styles.gridIconContainer, { backgroundColor: '#D5F0F2' }]}>
-              <FontAwesome5 name="plus-square" size={20} color="#00676E" />
+          <TouchableOpacity style={[styles.gridItem, { backgroundColor: bgCard }]} onPress={() => router.push('/nearby')}>
+            <View style={[styles.gridIconContainer, { backgroundColor: bgTeal }]}>
+              <FontAwesome5 name="plus-square" size={20} color={isDark ? '#FFF' : '#00676E'} />
             </View>
-            <Text style={styles.gridItemText}>Nearby{"\n"}Hospitals</Text>
+            <Text style={[styles.gridItemText, { color: textPrimary }]}>Nearby{"\n"}Hospitals</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.gridItem}>
-            <View style={[styles.gridIconContainer, { backgroundColor: '#D5F0F2' }]}>
-              <FontAwesome5 name="briefcase-medical" size={20} color="#00676E" />
+          <TouchableOpacity style={[styles.gridItem, { backgroundColor: bgCard }]} onPress={() => router.push('/profile')}>
+            <View style={[styles.gridIconContainer, { backgroundColor: bgTeal }]}>
+              <FontAwesome5 name="briefcase-medical" size={20} color={isDark ? '#FFF' : '#00676E'} />
             </View>
-            <Text style={styles.gridItemText}>First Aid{"\n"}Help</Text>
+            <Text style={[styles.gridItemText, { color: textPrimary }]}>First Aid{"\n"}Help</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.gridItem}>
-            <View style={[styles.gridIconContainer, { backgroundColor: '#E0E6ED' }]}>
-              <MaterialCommunityIcons name="card-account-phone" size={24} color="#2A3A40" />
+          <TouchableOpacity style={[styles.gridItem, { backgroundColor: bgCard }]} onPress={() => router.push('/profile')}>
+            <View style={[styles.gridIconContainer, { backgroundColor: bgGrey }]}>
+              <MaterialCommunityIcons name="card-account-phone" size={24} color={isDark ? '#FFF' : '#2A3A40'} />
             </View>
-            <Text style={styles.gridItemText}>Emergency{"\n"}Contacts</Text>
+            <Text style={[styles.gridItemText, { color: textPrimary }]}>Emergency{"\n"}Contacts</Text>
           </TouchableOpacity>
         </View>
 
         {/* Medical Records Card */}
-        <TouchableOpacity style={styles.recordsCard}>
+        <TouchableOpacity style={[styles.recordsCard, { backgroundColor: bgCard }]} onPress={() => router.push('/profile')}>
           <View style={styles.recordsIconContainer}>
-            <MaterialCommunityIcons name="clipboard-text" size={32} color="#A3AEB4" />
+            <MaterialCommunityIcons name="clipboard-text" size={32} color={isDark ? '#6B7A82' : '#A3AEB4'} />
           </View>
           <View style={styles.recordsTextContainer}>
-            <Text style={styles.recordsTitle}>Medical{"\n"}Records{"\n"}Updated</Text>
-            <Text style={styles.recordsSubtitle}>Your latest blood report was synced 2 hours ago.</Text>
+            <Text style={[styles.recordsTitle, { color: textPrimary }]}>Medical{"\n"}Records{"\n"}Updated</Text>
+            <Text style={[styles.recordsSubtitle, { color: textSecondary }]}>Your latest blood report was synced 2 hours ago.</Text>
           </View>
-          <Ionicons name="chevron-forward" size={20} color="#A3AEB4" />
+          <Ionicons name="chevron-forward" size={20} color={textSecondary} />
         </TouchableOpacity>
 
       </ScrollView>
@@ -129,11 +145,10 @@ export default function DashboardScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F9FC',
   },
   scrollContent: {
     paddingHorizontal: 20,
-    paddingBottom: 40,
+    paddingBottom: 110,
   },
   header: {
     flexDirection: 'row',
@@ -157,7 +172,6 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     overflow: 'hidden',
-    backgroundColor: '#E0E6ED',
   },
   avatar: {
     width: '100%',
@@ -198,7 +212,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 3,
-    borderColor: '#F7F9FC',
   },
   sosSubtext: {
     marginTop: 20,
@@ -207,7 +220,6 @@ const styles = StyleSheet.create({
     color: '#D9363E',
   },
   locationCard: {
-    backgroundColor: '#B4C0C7',
     borderRadius: 24,
     padding: 16,
     height: 180,
@@ -257,7 +269,6 @@ const styles = StyleSheet.create({
   ambulancesInfo: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF',
     borderRadius: 12,
     padding: 12,
     marginTop: 'auto',
@@ -268,15 +279,12 @@ const styles = StyleSheet.create({
   ambulancesTitle: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#2A3A40',
   },
   ambulancesSubtitle: {
     fontSize: 12,
-    color: '#6B7A82',
     marginTop: 2,
   },
   vitalsCard: {
-    backgroundColor: '#FFF',
     borderRadius: 24,
     padding: 20,
     marginVertical: 10,
@@ -293,7 +301,6 @@ const styles = StyleSheet.create({
   vitalsTitle: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#2A3A40',
     marginLeft: 8,
   },
   bpmContainer: {
@@ -304,13 +311,11 @@ const styles = StyleSheet.create({
   bpmValue: {
     fontSize: 36,
     fontWeight: 'bold',
-    color: '#2A3A40',
     lineHeight: 40,
   },
   bpmLabel: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#6B7A82',
     marginLeft: 4,
     marginBottom: 4,
   },
@@ -320,7 +325,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     height: 40,
     marginTop: 10,
-    backgroundColor: '#EAF6F7',
     borderRadius: 8,
     paddingHorizontal: 8,
     paddingTop: 10,
@@ -332,7 +336,6 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 4,
   },
   stableBadge: {
-    backgroundColor: '#D1F2F2',
     alignSelf: 'flex-start',
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -351,7 +354,6 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   gridItem: {
-    backgroundColor: '#FFF',
     width: '48%',
     borderRadius: 24,
     padding: 20,
@@ -375,13 +377,11 @@ const styles = StyleSheet.create({
   gridItemText: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#2A3A40',
     textAlign: 'center',
     lineHeight: 20,
   },
   recordsCard: {
     flexDirection: 'row',
-    backgroundColor: '#FFF',
     borderRadius: 24,
     padding: 20,
     alignItems: 'center',
@@ -405,12 +405,10 @@ const styles = StyleSheet.create({
   recordsTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#2A3A40',
     marginBottom: 4,
   },
   recordsSubtitle: {
     fontSize: 12,
-    color: '#6B7A82',
     lineHeight: 18,
   },
 });

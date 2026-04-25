@@ -1,572 +1,397 @@
-import { StyleSheet, View, Text, ScrollView, TouchableOpacity, Image, TextInput } from 'react-native';
+import { StyleSheet, View, Text, TouchableOpacity, Image, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from '@expo/vector-icons';
 
+const { width, height } = Dimensions.get('window');
+
 export default function HospitalsScreen() {
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+    <View style={styles.container}>
+      {/* Background Map Image Placeholder */}
+      <Image 
+        source={{ uri: 'https://images.unsplash.com/photo-1524661135-423528f80456?w=800&q=80' }} 
+        style={StyleSheet.absoluteFillObject}
+        blurRadius={1}
+      />
+      
+      {/* Overlay to darken map slightly */}
+      <View style={styles.mapOverlay} />
+
+      <SafeAreaView style={styles.safeArea}>
         {/* Header */}
         <View style={styles.header}>
-          <View style={styles.locationContainer}>
-            <Ionicons name="location-sharp" size={24} color="#D9363E" />
-            <Text style={styles.headerTitle}>Medical Hub</Text>
-          </View>
-          <View style={styles.avatarContainer}>
-            <Image source={{ uri: 'https://i.pravatar.cc/100?img=5' }} style={styles.avatar} />
-          </View>
-        </View>
-
-        {/* Search & Filters */}
-        <View style={styles.searchSection}>
-          <View style={styles.searchBar}>
-            <Ionicons name="search" size={20} color="#8F9BB3" />
-            <TextInput
-              style={styles.searchInput}
-              placeholder="Search hospitals, specialties, or..."
-              placeholderTextColor="#8F9BB3"
-            />
-          </View>
-          <View style={styles.filterRow}>
-            <TouchableOpacity style={styles.filterChipLight}>
-              <Ionicons name="options-outline" size={18} color="#00676E" />
-              <Text style={styles.filterChipLightText}>Filters</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.filterChipDark}>
-              <Ionicons name="navigate" size={18} color="#FFFFFF" />
-              <Text style={styles.filterChipDarkText}>Nearby</Text>
-            </TouchableOpacity>
+          <TouchableOpacity style={styles.backButton}>
+            <Ionicons name="arrow-back" size={24} color="#1A1A1A" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Ambulance Tracking</Text>
+          <View style={styles.profileImageContainer}>
+            <Image source={{ uri: 'https://i.pravatar.cc/100?img=11' }} style={styles.profileImage} />
           </View>
         </View>
 
-        {/* Active Emergencies Card */}
-        <View style={styles.emergenciesCard}>
-          <Ionicons name="medical" size={100} color="#F0F4F8" style={styles.emergenciesIconBg} />
-          <Text style={styles.emergenciesTitle}>Active Emergencies</Text>
-          <Text style={styles.emergenciesSubtitle}>02 Hospitals Nearby</Text>
-          <Text style={styles.emergenciesBody}>
-            Currently showing hospitals within 10km radius with verified bed availability.
-          </Text>
-        </View>
-
-        {/* Quick SOS Banner */}
-        <TouchableOpacity style={styles.sosBanner}>
-          <View>
-            <Text style={styles.sosBannerTitle}>SOS</Text>
-            <Text style={styles.sosBannerSubtitle}>Quick SOS</Text>
-            <Text style={styles.sosBannerSubtitle}>Connect to Dispatch</Text>
+        {/* Traffic Alert */}
+        <View style={styles.trafficAlertContainer}>
+          <View style={styles.trafficIconContainer}>
+            <MaterialCommunityIcons name="traffic-light" size={20} color="#000" />
           </View>
-          <View style={styles.liveBadge}>
-            <Text style={styles.liveBadgeText}>LIVE MONITORING</Text>
-          </View>
-        </TouchableOpacity>
-
-        {/* Section Title */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Available Facilities</Text>
-          <View style={styles.legendContainer}>
-            <View style={styles.legendItem}>
-              <View style={[styles.legendDot, { backgroundColor: '#00676E' }]} />
-              <Text style={styles.legendText}>Available</Text>
-            </View>
-            <View style={styles.legendItem}>
-              <View style={[styles.legendDot, { backgroundColor: '#D9363E' }]} />
-              <Text style={styles.legendText}>Critical</Text>
-            </View>
+          <View style={styles.trafficTextContainer}>
+            <Text style={styles.trafficTitle}>Heavy traffic on Main St</Text>
+            <Text style={styles.trafficSubtitle}>Rerouting via High Ave to save 3 mins</Text>
           </View>
         </View>
 
-        {/* Hospital Card 1 */}
-        <View style={styles.hospitalCard}>
-          <View style={styles.cardImageContainer}>
-            <Image 
-              source={{ uri: 'https://images.unsplash.com/photo-1587351020295-dcb2f11ed7df?w=500&q=80' }} 
-              style={styles.cardImage} 
-            />
-            <View style={styles.tagsContainer}>
-              <View style={styles.tagLight}>
-                <Text style={styles.tagLightText}>Trauma Center</Text>
-              </View>
-              <View style={styles.tagRedLight}>
-                <Text style={styles.tagRedLightText}>Emergency Care</Text>
-              </View>
-            </View>
-          </View>
-
-          <View style={styles.cardBody}>
-            <View style={styles.cardHeaderRow}>
-              <Text style={styles.hospitalName}>St. Jude Medical Center</Text>
-              <Text style={styles.hospitalDistance}>1.2 km</Text>
-            </View>
-            <View style={styles.cardAddressRow}>
-              <Ionicons name="location" size={14} color="#5C4D4D" />
-              <Text style={styles.hospitalAddress}>122 Medical Plaza, Sector 4</Text>
-              <Text style={styles.hospitalEta}> - 8 mins ETA</Text>
-            </View>
-
-            <View style={styles.statsRow}>
-              <View style={styles.statItem}>
-                <View style={styles.statIconContainerLightBlue}>
-                  <Ionicons name="bed" size={20} color="#00676E" />
-                </View>
-                <View>
-                  <Text style={styles.statLabel}>ICU BEDS</Text>
-                  <Text style={styles.statValue}>14 Available</Text>
-                </View>
-              </View>
-              <View style={styles.statItem}>
-                <View style={styles.statIconContainerLightBlue}>
-                  <MaterialCommunityIcons name="doctor" size={20} color="#00676E" />
-                </View>
-                <View>
-                  <Text style={styles.statLabel}>DOCTORS</Text>
-                  <Text style={styles.statValue}>08 On-Duty</Text>
-                </View>
-              </View>
-            </View>
-
-            <TouchableOpacity style={styles.selectButton}>
-              <Text style={styles.selectButtonText}>Select Hospital</Text>
-              <Ionicons name="arrow-forward" size={18} color="#FFF" />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Hospital Card 2 */}
-        <View style={styles.hospitalCard}>
-          <View style={styles.cardImageContainer}>
-            <Image 
-              source={{ uri: 'https://images.unsplash.com/photo-1519494026892-80ba3ee97022?w=500&q=80' }} 
-              style={styles.cardImage} 
-            />
-            <View style={styles.tagsContainer}>
-              <View style={styles.tagLight}>
-                <Text style={styles.tagLightText}>Cardiac Care</Text>
-              </View>
-              <View style={styles.tagRedLight}>
-                <Text style={styles.tagRedLightText}>Specialized</Text>
-              </View>
-            </View>
-          </View>
-
-          <View style={styles.cardBody}>
-            <View style={styles.cardHeaderRow}>
-              <Text style={styles.hospitalName}>City General Health</Text>
-              <Text style={styles.hospitalDistance}>3.5 km</Text>
-            </View>
-            <View style={styles.cardAddressRow}>
-              <Ionicons name="location" size={14} color="#5C4D4D" />
-              <Text style={styles.hospitalAddress} numberOfLines={1}>Downtown Central, Block B</Text>
-              <Text style={styles.hospitalEta}> - 15 mins ETA</Text>
-            </View>
-
-            <View style={styles.statsRow}>
-              <View style={styles.statItem}>
-                <View style={styles.statIconContainerLightRed}>
-                  <Ionicons name="bed" size={20} color="#D9363E" />
-                </View>
-                <View>
-                  <Text style={styles.statLabel}>ICU BEDS</Text>
-                  <Text style={[styles.statValue, { color: '#D9363E' }]}>03 Available</Text>
-                </View>
-              </View>
-              <View style={styles.statItem}>
-                <View style={styles.statIconContainerLightBlue}>
-                  <MaterialCommunityIcons name="doctor" size={20} color="#00676E" />
-                </View>
-                <View>
-                  <Text style={styles.statLabel}>DOCTORS</Text>
-                  <Text style={styles.statValue}>12 On-Duty</Text>
-                </View>
-              </View>
-            </View>
-
-            <TouchableOpacity style={styles.selectButton}>
-              <Text style={styles.selectButtonText}>Select Hospital</Text>
-              <Ionicons name="arrow-forward" size={18} color="#FFF" />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* View Full Map Card */}
-        <View style={styles.mapBannerContainer}>
-          <MaterialCommunityIcons name="map-marker-path" size={120} color="#E0E6ED" style={styles.largeMapIcon} />
-          <TouchableOpacity style={styles.mapButton}>
-            <FontAwesome5 name="map" size={14} color="#2A3A40" />
-            <Text style={styles.mapButtonText}>View Full Map</Text>
+        {/* Floating Map Action Buttons */}
+        <View style={styles.mapActions}>
+          <TouchableOpacity style={styles.mapActionButton}>
+            <Ionicons name="locate-outline" size={22} color="#008282" />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.mapActionButton}>
+            <Ionicons name="layers-outline" size={22} color="#6A4C4C" />
           </TouchableOpacity>
         </View>
 
-      </ScrollView>
-    </SafeAreaView>
+        {/* Map Pin */}
+        <View style={styles.mapPin}>
+          <View style={styles.mapPinInner}>
+            <Ionicons name="location" size={16} color="#FFF" />
+          </View>
+        </View>
+
+        {/* Bottom Sheet */}
+        <View style={styles.bottomSheet}>
+          {/* ETA Section */}
+          <View style={styles.etaContainer}>
+            <Text style={styles.etaLabel}>E T A</Text>
+            <View style={styles.timeContainer}>
+              <Text style={styles.timeTextBig}>04</Text>
+              <Text style={styles.timeColon}>:</Text>
+              <Text style={styles.timeTextBig}>32</Text>
+            </View>
+            <Text style={styles.minutesLeft}>MINUTES LEFT</Text>
+            <View style={styles.divider} />
+          </View>
+
+          {/* Status Section */}
+          <View style={styles.statusContainer}>
+            <View style={styles.statusHeader}>
+              <Text style={styles.statusTitle}>Ambulance is Arriving</Text>
+              <FontAwesome5 name="star-of-life" size={24} color="#D9363E" />
+            </View>
+            <Text style={styles.trackingId}>Tracking ID: NY-AMB-2901</Text>
+          </View>
+
+          {/* Paramedic Profile Card */}
+          <View style={styles.paramedicCard}>
+            <View style={styles.paramedicInfo}>
+              <View style={styles.paramedicAvatarContainer}>
+                <Image source={{ uri: 'https://i.pravatar.cc/100?img=33' }} style={styles.paramedicAvatar} />
+                <View style={styles.verifiedBadge}>
+                  <Ionicons name="checkmark-circle" size={18} color="#008282" />
+                </View>
+              </View>
+              <View style={styles.paramedicText}>
+                <Text style={styles.paramedicName}>David{"\n"}Chen</Text>
+                <Text style={styles.paramedicRole}>Senior{"\n"}Paramedic</Text>
+              </View>
+            </View>
+            <View style={styles.paramedicActions}>
+              <TouchableOpacity style={styles.actionButton}>
+                <Ionicons name="call" size={20} color="#008282" />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.actionButtonDark}>
+                <Ionicons name="chatbubble-ellipses" size={20} color="#FFF" />
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Emergency SOS Button */}
+          <TouchableOpacity style={styles.sosButton}>
+            <Text style={styles.sosIconText}>SOS</Text>
+            <Text style={styles.sosButtonText}>EMERGENCY HELP</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F9FC',
+    backgroundColor: '#1E2B33', // Dark background as fallback
   },
-  scrollContent: {
-    paddingHorizontal: 20,
-    paddingBottom: 40,
+  mapOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(30, 43, 51, 0.4)', // Slightly dark teal/blue overlay
+  },
+  safeArea: {
+    flex: 1,
+    justifyContent: 'space-between',
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 10,
+    paddingHorizontal: 20,
+    paddingTop: 10,
     marginBottom: 20,
   },
-  locationContainer: {
-    flexDirection: 'row',
+  backButton: {
+    width: 44,
+    height: 44,
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    borderRadius: 22,
+    justifyContent: 'center',
     alignItems: 'center',
   },
   headerTitle: {
     fontSize: 18,
     fontWeight: 'bold',
     color: '#D9363E',
-    marginLeft: 4,
   },
-  avatarContainer: {
+  profileImageContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 2,
+    borderColor: '#D9363E',
+    overflow: 'hidden',
+  },
+  profileImage: {
+    width: '100%',
+    height: '100%',
+  },
+  trafficAlertContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(216, 230, 236, 0.95)',
+    marginHorizontal: 20,
+    padding: 14,
+    borderRadius: 18,
+    alignSelf: 'center',
+    width: '90%',
+  },
+  trafficIconContainer: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    overflow: 'hidden',
-    backgroundColor: '#E0E6ED',
-  },
-  avatar: {
-    width: '100%',
-    height: '100%',
-  },
-  searchSection: {
-    marginBottom: 20,
-  },
-  searchBar: {
-    flexDirection: 'row',
+    backgroundColor: '#4DD0E1',
+    justifyContent: 'center',
     alignItems: 'center',
+    marginRight: 14,
+  },
+  trafficTextContainer: {
+    flex: 1,
+  },
+  trafficTitle: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#1A1A1A',
+  },
+  trafficSubtitle: {
+    fontSize: 12,
+    color: '#6A4C4C',
+    fontWeight: '600',
+    marginTop: 2,
+  },
+  mapActions: {
+    position: 'absolute',
+    right: 20,
+    top: 140,
+  },
+  mapActionButton: {
+    width: 48,
+    height: 48,
     backgroundColor: '#FFF',
-    paddingHorizontal: 15,
-    height: 50,
-    borderRadius: 25,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 12,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
+    shadowOpacity: 0.15,
     shadowRadius: 5,
-    elevation: 2,
-    marginBottom: 15,
+    elevation: 4,
   },
-  searchInput: {
-    flex: 1,
-    marginLeft: 10,
-    fontSize: 14,
-    color: '#2A3A40',
-  },
-  filterRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  filterChipLight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#E6EFEF',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 20,
-    marginRight: 10,
-  },
-  filterChipLightText: {
-    color: '#00676E',
-    fontWeight: 'bold',
-    marginLeft: 6,
-    fontSize: 14,
-  },
-  filterChipDark: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#00676E',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 20,
-  },
-  filterChipDarkText: {
-    color: '#FFF',
-    fontWeight: 'bold',
-    marginLeft: 6,
-    fontSize: 14,
-  },
-  emergenciesCard: {
-    backgroundColor: '#FFF',
-    borderRadius: 20,
-    padding: 20,
-    marginBottom: 20,
-    position: 'relative',
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2,
-  },
-  emergenciesIconBg: {
+  mapPin: {
     position: 'absolute',
-    right: -20,
-    top: -10,
-    opacity: 0.8,
-  },
-  emergenciesTitle: {
-    color: '#00676E',
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
-  emergenciesSubtitle: {
-    color: '#D9363E',
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginTop: 2,
-  },
-  emergenciesBody: {
-    color: '#6B7A82',
-    fontSize: 13,
-    marginTop: 8,
-    lineHeight: 18,
-    width: '80%',
-  },
-  sosBanner: {
-    backgroundColor: '#D9363E',
-    borderRadius: 20,
-    padding: 20,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 25,
-    shadowColor: '#D9363E',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
-    elevation: 5,
-  },
-  sosBannerTitle: {
-    color: '#FFF',
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  sosBannerSubtitle: {
-    color: '#FFF',
-    fontSize: 13,
-    marginTop: 2,
-    opacity: 0.9,
-  },
-  liveBadge: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  liveBadgeText: {
-    color: '#FFF',
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 15,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#2A3A40',
-  },
-  legendContainer: {
-    flexDirection: 'row',
-  },
-  legendItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginLeft: 12,
-  },
-  legendDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    marginRight: 4,
-  },
-  legendText: {
-    fontSize: 12,
-    color: '#6B7A82',
-    fontWeight: 'bold',
-  },
-  hospitalCard: {
-    backgroundColor: '#FFF',
-    borderRadius: 24,
-    marginBottom: 20,
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 3,
-  },
-  cardImageContainer: {
-    height: 140,
-    width: '100%',
-    position: 'relative',
-  },
-  cardImage: {
-    width: '100%',
-    height: '100%',
-  },
-  tagsContainer: {
-    position: 'absolute',
-    top: 15,
-    left: 15,
-    flexDirection: 'row',
-  },
-  tagLight: {
-    backgroundColor: 'rgba(213, 240, 242, 0.9)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    marginRight: 8,
-  },
-  tagLightText: {
-    color: '#00676E',
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
-  tagRedLight: {
-    backgroundColor: 'rgba(252, 231, 231, 0.9)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  tagRedLightText: {
-    color: '#D9363E',
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
-  cardBody: {
-    padding: 20,
-  },
-  cardHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  hospitalName: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#2A3A40',
-  },
-  hospitalDistance: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#00676E',
-  },
-  cardAddressRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 6,
-    marginBottom: 16,
-  },
-  hospitalAddress: {
-    fontSize: 12,
-    color: '#6B7A82',
-    marginLeft: 4,
-  },
-  hospitalEta: {
-    fontSize: 12,
-    color: '#6B7A82',
-    fontWeight: 'bold',
-  },
-  statsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 20,
-  },
-  statItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  statIconContainerLightBlue: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#E6EFEF',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 10,
-  },
-  statIconContainerLightRed: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#FCE7E7',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 10,
-  },
-  statLabel: {
-    fontSize: 10,
-    color: '#2A3A40',
-    fontWeight: 'bold',
-    marginBottom: 2,
-  },
-  statValue: {
-    fontSize: 12,
-    color: '#2A3A40',
-    fontWeight: 'bold',
-  },
-  selectButton: {
-    backgroundColor: '#00676E',
-    borderRadius: 20,
+    top: '40%',
+    right: '30%',
+    width: 44,
     height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(0, 130, 130, 0.25)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  mapPinInner: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#008282',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#FFF',
+  },
+  bottomSheet: {
+    backgroundColor: '#CFD6DB',
+    borderTopLeftRadius: 40,
+    borderTopRightRadius: 40,
+    paddingHorizontal: 28,
+    paddingTop: 30,
+    paddingBottom: 100, // accommodate absolute floating tab bar
+    marginTop: 'auto',
+  },
+  etaContainer: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  etaLabel: {
+    color: '#D9363E',
+    fontWeight: '800',
+    fontSize: 12,
+    letterSpacing: 2.5,
+    marginBottom: 4,
+  },
+  timeContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  timeTextBig: {
+    fontSize: 64,
+    fontWeight: '900',
+    color: '#1A1A1A',
+  },
+  timeColon: {
+    fontSize: 50,
+    fontWeight: 'bold',
+    color: '#6A4C4C',
+    marginHorizontal: 4,
+    alignSelf: 'center',
+    marginBottom: 6,
+  },
+  minutesLeft: {
+    color: '#6A4C4C',
+    fontWeight: '800',
+    fontSize: 11,
+    letterSpacing: 1.5,
+  },
+  divider: {
+    width: '80%',
+    alignSelf: 'center',
+    height: 1,
+    backgroundColor: 'rgba(0,0,0,0.06)',
+    marginTop: 25,
+  },
+  statusContainer: {
+    marginBottom: 25,
+  },
+  statusHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  statusTitle: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#1A1A1A',
+  },
+  trackingId: {
+    fontSize: 14,
+    color: '#008282',
+    fontWeight: '700',
+    marginTop: 6,
+  },
+  paramedicCard: {
+    backgroundColor: '#E4F0F6', // Soft light blue/cyan tint background
+    borderRadius: 24,
+    padding: 16,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 25,
+  },
+  paramedicInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  paramedicAvatarContainer: {
+    position: 'relative',
+    marginRight: 15,
+  },
+  paramedicAvatar: {
+    width: 54,
+    height: 54,
+    borderRadius: 16,
+    backgroundColor: '#1A1A1A',
+  },
+  verifiedBadge: {
+    position: 'absolute',
+    bottom: -6,
+    right: -6,
+    backgroundColor: '#FFF',
+    borderRadius: 12,
+    width: 24,
+    height: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  paramedicText: {
+    justifyContent: 'center',
+  },
+  paramedicName: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#1A1A1A',
+    lineHeight: 20,
+  },
+  paramedicRole: {
+    fontSize: 13,
+    color: '#5C4D4D',
+    fontWeight: '700',
+    lineHeight: 18,
+  },
+  paramedicActions: {
+    flexDirection: 'row',
+  },
+  actionButton: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: '#6EE7E7',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  actionButtonDark: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: '#008282',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  sosButton: {
+    backgroundColor: '#C51C1C',
+    borderRadius: 24,
+    height: 64,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  selectButtonText: {
+  sosIconText: {
     color: '#FFF',
-    fontSize: 14,
-    fontWeight: 'bold',
+    fontSize: 16,
+    fontWeight: '900',
     marginRight: 8,
+    fontFamily: 'monospace',
+    letterSpacing: 2,
   },
-  mapBannerContainer: {
-    backgroundColor: '#D1D7DC',
-    borderRadius: 24,
-    height: 160,
-    marginVertical: 10,
-    justifyContent: 'flex-start',
-    alignItems: 'center',
-    position: 'relative',
-    overflow: 'hidden',
-    paddingTop: 15,
-  },
-  largeMapIcon: {
-    position: 'absolute',
-    top: 20,
-    opacity: 0.15,
-  },
-  mapButton: {
-    flexDirection: 'row',
-    backgroundColor: '#FFF',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  mapButtonText: {
-    marginLeft: 8,
-    fontSize: 12,
-    fontWeight: 'bold',
-    color: '#2A3A40',
+  sosButtonText: {
+    color: '#FFF',
+    fontSize: 18,
+    fontWeight: '800',
   },
 });
