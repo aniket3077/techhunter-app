@@ -2,12 +2,23 @@ import { StyleSheet, View, Text, ScrollView, TouchableOpacity, Image, TextInput 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export default function NearbyScreen() {
   const router = useRouter();
   
+  const theme = useColorScheme() ?? 'light';
+  const isDark = theme === 'dark';
+
+  const bgMain = isDark ? '#121C21' : '#F7F9FC';
+  const bgCard = isDark ? '#1E2931' : '#FFF';
+  const textPrimary = isDark ? '#FFFFFF' : '#2A3A40';
+  const textSecondary = isDark ? '#A0AAB2' : '#6B7A82';
+  const iconBg = isDark ? '#004C53' : '#E6EFEF';
+  const iconActive = isDark ? '#FFF' : '#00676E';
+  
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: bgMain }]}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
@@ -16,29 +27,29 @@ export default function NearbyScreen() {
           </TouchableOpacity>
           <View style={styles.locationContainer}>
             <Ionicons name="location-sharp" size={24} color="#D9363E" />
-            <Text style={styles.headerTitle}>Medical Hub</Text>
+            <Text style={[styles.headerTitle, isDark && { color: '#FFF' }]}>Medical Hub</Text>
           </View>
-          <View style={styles.avatarContainer}>
+          <View style={[styles.avatarContainer, isDark && { backgroundColor: '#2A3A40' }]}>
             <Image source={{ uri: 'https://i.pravatar.cc/100?img=5' }} style={styles.avatar} />
           </View>
         </View>
 
         {/* Search & Filters */}
         <View style={styles.searchSection}>
-          <View style={styles.searchBar}>
-            <Ionicons name="search" size={20} color="#8F9BB3" />
+          <View style={[styles.searchBar, { backgroundColor: bgCard }]}>
+            <Ionicons name="search" size={20} color={textSecondary} />
             <TextInput
-              style={styles.searchInput}
+              style={[styles.searchInput, { color: textPrimary }]}
               placeholder="Search hospitals, specialties, or..."
-              placeholderTextColor="#8F9BB3"
+              placeholderTextColor={textSecondary}
             />
           </View>
           <View style={styles.filterRow}>
-            <TouchableOpacity style={styles.filterChipLight}>
-              <Ionicons name="options-outline" size={18} color="#00676E" />
-              <Text style={styles.filterChipLightText}>Filters</Text>
+            <TouchableOpacity style={[styles.filterChipLight, { backgroundColor: isDark ? '#004C53' : '#E6EFEF' }]}>
+              <Ionicons name="options-outline" size={18} color={iconActive} />
+              <Text style={[styles.filterChipLightText, { color: iconActive }]}>Filters</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.filterChipDark}>
+            <TouchableOpacity style={[styles.filterChipDark, isDark && { backgroundColor: '#2A3A40' }]}>
               <Ionicons name="navigate" size={18} color="#FFFFFF" />
               <Text style={styles.filterChipDarkText}>Nearby</Text>
             </TouchableOpacity>
@@ -46,11 +57,11 @@ export default function NearbyScreen() {
         </View>
 
         {/* Active Emergencies Card */}
-        <View style={styles.emergenciesCard}>
-          <FontAwesome5 name="asterisk" size={100} color="#F0F4F8" style={styles.emergenciesIconBg} />
-          <Text style={styles.emergenciesTitle}>Active Emergencies</Text>
+        <View style={[styles.emergenciesCard, { backgroundColor: bgCard }]}>
+          <FontAwesome5 name="asterisk" size={100} color={isDark ? '#2A3A40' : '#F0F4F8'} style={styles.emergenciesIconBg} />
+          <Text style={[styles.emergenciesTitle, { color: iconActive }]}>Active Emergencies</Text>
           <Text style={styles.emergenciesSubtitle}>02 Hospitals Nearby</Text>
-          <Text style={styles.emergenciesBody}>
+          <Text style={[styles.emergenciesBody, { color: textSecondary }]}>
             Currently showing hospitals within 10km radius with verified bed availability.
           </Text>
         </View>
@@ -69,29 +80,29 @@ export default function NearbyScreen() {
 
         {/* Section Title */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Available Facilities</Text>
+          <Text style={[styles.sectionTitle, { color: textPrimary }]}>Available Facilities</Text>
           <View style={styles.legendContainer}>
             <View style={styles.legendItem}>
-              <View style={[styles.legendDot, { backgroundColor: '#00676E' }]} />
-              <Text style={styles.legendText}>Available</Text>
+              <View style={[styles.legendDot, { backgroundColor: iconActive }]} />
+              <Text style={[styles.legendText, { color: textSecondary }]}>Available</Text>
             </View>
             <View style={styles.legendItem}>
               <View style={[styles.legendDot, { backgroundColor: '#D9363E' }]} />
-              <Text style={styles.legendText}>Critical</Text>
+              <Text style={[styles.legendText, { color: textSecondary }]}>Critical</Text>
             </View>
           </View>
         </View>
 
         {/* Hospital Card 1 */}
-        <View style={styles.hospitalCard}>
+        <View style={[styles.hospitalCard, { backgroundColor: bgCard }]}>
           <View style={styles.cardImageContainer}>
             <Image 
               source={{ uri: 'https://images.unsplash.com/photo-1587351020295-dcb2f11ed7df?w=500&q=80' }} 
               style={styles.cardImage} 
             />
             <View style={styles.tagsContainer}>
-              <View style={styles.tagLight}>
-                <Text style={styles.tagLightText}>Trauma Center</Text>
+              <View style={[styles.tagLight, isDark && { backgroundColor: 'rgba(0, 103, 110, 0.9)' }]}>
+                <Text style={[styles.tagLightText, isDark && { color: '#FFF' }]}>Trauma Center</Text>
               </View>
               <View style={styles.tagRedLight}>
                 <Text style={styles.tagRedLightText}>Emergency Care</Text>
@@ -101,32 +112,32 @@ export default function NearbyScreen() {
 
           <View style={styles.cardBody}>
             <View style={styles.cardHeaderRow}>
-              <Text style={styles.hospitalName}>St. Jude Medical Center</Text>
-              <Text style={styles.hospitalDistance}>1.2 km</Text>
+              <Text style={[styles.hospitalName, { color: textPrimary }]}>St. Jude Medical Center</Text>
+              <Text style={[styles.hospitalDistance, isDark && { color: '#00D1FF' }]}>1.2 km</Text>
             </View>
             <View style={styles.cardAddressRow}>
-              <Ionicons name="location" size={14} color="#5C4D4D" />
-              <Text style={styles.hospitalAddress}>122 Medical Plaza, Sector 4</Text>
-              <Text style={styles.hospitalEta}> - 8 mins ETA</Text>
+              <Ionicons name="location" size={14} color={textSecondary} />
+              <Text style={[styles.hospitalAddress, { color: textSecondary }]}>122 Medical Plaza, Sector 4</Text>
+              <Text style={[styles.hospitalEta, { color: textSecondary }]}> - 8 mins ETA</Text>
             </View>
 
             <View style={styles.statsRow}>
               <View style={styles.statItem}>
-                <View style={styles.statIconContainerLightBlue}>
-                  <Ionicons name="bed" size={20} color="#00676E" />
+                <View style={[styles.statIconContainerLightBlue, { backgroundColor: iconBg }]}>
+                  <Ionicons name="bed" size={20} color={iconActive} />
                 </View>
                 <View>
-                  <Text style={styles.statLabel}>ICU BEDS</Text>
-                  <Text style={styles.statValue}>14 Available</Text>
+                  <Text style={[styles.statLabel, { color: textPrimary }]}>ICU BEDS</Text>
+                  <Text style={[styles.statValue, { color: textPrimary }]}>14 Available</Text>
                 </View>
               </View>
               <View style={styles.statItem}>
-                <View style={styles.statIconContainerLightBlue}>
-                  <MaterialCommunityIcons name="doctor" size={20} color="#00676E" />
+                <View style={[styles.statIconContainerLightBlue, { backgroundColor: iconBg }]}>
+                  <MaterialCommunityIcons name="doctor" size={20} color={iconActive} />
                 </View>
                 <View>
-                  <Text style={styles.statLabel}>DOCTORS</Text>
-                  <Text style={styles.statValue}>08 On-Duty</Text>
+                  <Text style={[styles.statLabel, { color: textPrimary }]}>DOCTORS</Text>
+                  <Text style={[styles.statValue, { color: textPrimary }]}>08 On-Duty</Text>
                 </View>
               </View>
             </View>
@@ -139,15 +150,15 @@ export default function NearbyScreen() {
         </View>
 
         {/* Hospital Card 2 */}
-        <View style={styles.hospitalCard}>
+        <View style={[styles.hospitalCard, { backgroundColor: bgCard }]}>
           <View style={styles.cardImageContainer}>
             <Image 
               source={{ uri: 'https://images.unsplash.com/photo-1519494026892-80ba3ee97022?w=500&q=80' }} 
               style={styles.cardImage} 
             />
             <View style={styles.tagsContainer}>
-              <View style={styles.tagLight}>
-                <Text style={styles.tagLightText}>Cardiac Care</Text>
+              <View style={[styles.tagLight, isDark && { backgroundColor: 'rgba(0, 103, 110, 0.9)' }]}>
+                <Text style={[styles.tagLightText, isDark && { color: '#FFF' }]}>Cardiac Care</Text>
               </View>
               <View style={styles.tagRedLight}>
                 <Text style={styles.tagRedLightText}>Specialized</Text>
@@ -157,32 +168,32 @@ export default function NearbyScreen() {
 
           <View style={styles.cardBody}>
             <View style={styles.cardHeaderRow}>
-              <Text style={styles.hospitalName}>City General Health</Text>
-              <Text style={styles.hospitalDistance}>3.5 km</Text>
+              <Text style={[styles.hospitalName, { color: textPrimary }]}>City General Health</Text>
+              <Text style={[styles.hospitalDistance, isDark && { color: '#00D1FF' }]}>3.5 km</Text>
             </View>
             <View style={styles.cardAddressRow}>
-              <Ionicons name="location" size={14} color="#5C4D4D" />
-              <Text style={styles.hospitalAddress} numberOfLines={1}>Downtown Central, Block B</Text>
-              <Text style={styles.hospitalEta}> - 15 mins ETA</Text>
+              <Ionicons name="location" size={14} color={textSecondary} />
+              <Text style={[styles.hospitalAddress, { color: textSecondary }]} numberOfLines={1}>Downtown Central, Block B</Text>
+              <Text style={[styles.hospitalEta, { color: textSecondary }]}> - 15 mins ETA</Text>
             </View>
 
             <View style={styles.statsRow}>
               <View style={styles.statItem}>
-                <View style={styles.statIconContainerLightRed}>
+                <View style={[styles.statIconContainerLightRed, isDark && { backgroundColor: 'rgba(217, 54, 62, 0.2)' }]}>
                   <Ionicons name="bed" size={20} color="#D9363E" />
                 </View>
                 <View>
-                  <Text style={styles.statLabel}>ICU BEDS</Text>
+                  <Text style={[styles.statLabel, { color: textPrimary }]}>ICU BEDS</Text>
                   <Text style={[styles.statValue, { color: '#D9363E' }]}>03 Available</Text>
                 </View>
               </View>
               <View style={styles.statItem}>
-                <View style={styles.statIconContainerLightBlue}>
-                  <MaterialCommunityIcons name="doctor" size={20} color="#00676E" />
+                <View style={[styles.statIconContainerLightBlue, { backgroundColor: iconBg }]}>
+                  <MaterialCommunityIcons name="doctor" size={20} color={iconActive} />
                 </View>
                 <View>
-                  <Text style={styles.statLabel}>DOCTORS</Text>
-                  <Text style={styles.statValue}>12 On-Duty</Text>
+                  <Text style={[styles.statLabel, { color: textPrimary }]}>DOCTORS</Text>
+                  <Text style={[styles.statValue, { color: textPrimary }]}>12 On-Duty</Text>
                 </View>
               </View>
             </View>
@@ -195,14 +206,14 @@ export default function NearbyScreen() {
         </View>
 
         {/* View Full Map Card */}
-        <View style={styles.mapBannerContainer}>
+        <View style={[styles.mapBannerContainer, isDark && { backgroundColor: '#2A3A40' }]}>
           <Image 
              source={{uri: 'https://images.unsplash.com/photo-1524661135-423528f80456?w=800&q=80'}}
              style={{...StyleSheet.absoluteFillObject, opacity: 0.3}}
           />
-          <TouchableOpacity style={styles.mapButton}>
-            <FontAwesome5 name="map" size={14} color="#2A3A40" />
-            <Text style={styles.mapButtonText}>View Full Map</Text>
+          <TouchableOpacity style={[styles.mapButton, { backgroundColor: bgCard }]}>
+            <FontAwesome5 name="map" size={14} color={textPrimary} />
+            <Text style={[styles.mapButtonText, { color: textPrimary }]}>View Full Map</Text>
           </TouchableOpacity>
         </View>
 
@@ -214,7 +225,6 @@ export default function NearbyScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F9FC',
   },
   scrollContent: {
     paddingHorizontal: 20,
@@ -246,7 +256,6 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     overflow: 'hidden',
-    backgroundColor: '#E0E6ED',
   },
   avatar: {
     width: '100%',
@@ -258,7 +267,6 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF',
     paddingHorizontal: 15,
     height: 50,
     borderRadius: 25,
@@ -273,7 +281,6 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: 10,
     fontSize: 14,
-    color: '#2A3A40',
   },
   filterRow: {
     flexDirection: 'row',
@@ -282,14 +289,12 @@ const styles = StyleSheet.create({
   filterChipLight: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E6EFEF',
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 20,
     marginRight: 10,
   },
   filterChipLightText: {
-    color: '#00676E',
     fontWeight: 'bold',
     marginLeft: 6,
     fontSize: 14,
@@ -309,7 +314,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   emergenciesCard: {
-    backgroundColor: '#FFF',
     borderRadius: 20,
     padding: 20,
     marginBottom: 20,
@@ -328,7 +332,6 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   emergenciesTitle: {
-    color: '#00676E',
     fontSize: 14,
     fontWeight: 'bold',
   },
@@ -339,7 +342,6 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   emergenciesBody: {
-    color: '#6B7A82',
     fontSize: 13,
     marginTop: 8,
     lineHeight: 18,
@@ -390,7 +392,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#2A3A40',
   },
   legendContainer: {
     flexDirection: 'row',
@@ -408,11 +409,9 @@ const styles = StyleSheet.create({
   },
   legendText: {
     fontSize: 12,
-    color: '#6B7A82',
     fontWeight: 'bold',
   },
   hospitalCard: {
-    backgroundColor: '#FFF',
     borderRadius: 24,
     marginBottom: 20,
     overflow: 'hidden',
@@ -471,7 +470,6 @@ const styles = StyleSheet.create({
   hospitalName: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#2A3A40',
   },
   hospitalDistance: {
     fontSize: 14,
@@ -486,12 +484,10 @@ const styles = StyleSheet.create({
   },
   hospitalAddress: {
     fontSize: 12,
-    color: '#6B7A82',
     marginLeft: 4,
   },
   hospitalEta: {
     fontSize: 12,
-    color: '#6B7A82',
     fontWeight: 'bold',
   },
   statsRow: {
@@ -508,7 +504,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#E6EFEF',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 10,
@@ -524,13 +519,11 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontSize: 10,
-    color: '#2A3A40',
     fontWeight: 'bold',
     marginBottom: 2,
   },
   statValue: {
     fontSize: 12,
-    color: '#2A3A40',
     fontWeight: 'bold',
   },
   selectButton: {
@@ -548,7 +541,6 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   mapBannerContainer: {
-    backgroundColor: '#D1D7DC',
     borderRadius: 24,
     height: 160,
     marginVertical: 10,
@@ -559,7 +551,6 @@ const styles = StyleSheet.create({
   },
   mapButton: {
     flexDirection: 'row',
-    backgroundColor: '#FFF',
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
@@ -574,6 +565,5 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     fontSize: 12,
     fontWeight: 'bold',
-    color: '#2A3A40',
   },
 });

@@ -1,10 +1,21 @@
 import { StyleSheet, View, Text, TouchableOpacity, Image, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from '@expo/vector-icons';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 
 const { width, height } = Dimensions.get('window');
 
 export default function HospitalsScreen() {
+  const theme = useColorScheme() ?? 'light';
+  const isDark = theme === 'dark';
+
+  const bottomSheetBg = isDark ? '#121C21' : '#CFD6DB';
+  const textPrimary = isDark ? '#FFFFFF' : '#1A1A1A';
+  const textSecondary = isDark ? '#A0AAB2' : '#6A4C4C';
+  const cardBg = isDark ? '#1E2931' : '#E4F0F6';
+  const iconMuted = isDark ? '#FFF' : '#1A1A1A';
+  const trafficBg = isDark ? 'rgba(30, 41, 49, 0.95)' : 'rgba(216, 230, 236, 0.95)';
+
   return (
     <View style={styles.container}>
       {/* Background Map Image Placeholder */}
@@ -20,33 +31,33 @@ export default function HospitalsScreen() {
       <SafeAreaView style={styles.safeArea}>
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton}>
-            <Ionicons name="arrow-back" size={24} color="#1A1A1A" />
+          <TouchableOpacity style={[styles.backButton, isDark && { backgroundColor: 'rgba(30, 41, 49, 0.85)' }]}>
+            <Ionicons name="arrow-back" size={24} color={iconMuted} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Ambulance Tracking</Text>
+          <Text style={[styles.headerTitle, isDark && { color: '#FFF' }]}>Ambulance Tracking</Text>
           <View style={styles.profileImageContainer}>
             <Image source={{ uri: 'https://i.pravatar.cc/100?img=11' }} style={styles.profileImage} />
           </View>
         </View>
 
         {/* Traffic Alert */}
-        <View style={styles.trafficAlertContainer}>
-          <View style={styles.trafficIconContainer}>
-            <MaterialCommunityIcons name="traffic-light" size={20} color="#000" />
+        <View style={[styles.trafficAlertContainer, { backgroundColor: trafficBg }]}>
+          <View style={[styles.trafficIconContainer, isDark && { backgroundColor: '#008282' }]}>
+            <MaterialCommunityIcons name="traffic-light" size={20} color={isDark ? '#FFF' : '#000'} />
           </View>
           <View style={styles.trafficTextContainer}>
-            <Text style={styles.trafficTitle}>Heavy traffic on Main St</Text>
-            <Text style={styles.trafficSubtitle}>Rerouting via High Ave to save 3 mins</Text>
+            <Text style={[styles.trafficTitle, { color: textPrimary }]}>Heavy traffic on Main St</Text>
+            <Text style={[styles.trafficSubtitle, { color: textSecondary }]}>Rerouting via High Ave to save 3 mins</Text>
           </View>
         </View>
 
         {/* Floating Map Action Buttons */}
         <View style={styles.mapActions}>
-          <TouchableOpacity style={styles.mapActionButton}>
-            <Ionicons name="locate-outline" size={22} color="#008282" />
+          <TouchableOpacity style={[styles.mapActionButton, isDark && { backgroundColor: '#1E2931' }]}>
+            <Ionicons name="locate-outline" size={22} color={isDark ? '#FFF' : '#008282'} />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.mapActionButton}>
-            <Ionicons name="layers-outline" size={22} color="#6A4C4C" />
+          <TouchableOpacity style={[styles.mapActionButton, isDark && { backgroundColor: '#1E2931' }]}>
+            <Ionicons name="layers-outline" size={22} color={isDark ? '#FFF' : '#6A4C4C'} />
           </TouchableOpacity>
         </View>
 
@@ -58,40 +69,40 @@ export default function HospitalsScreen() {
         </View>
 
         {/* Bottom Sheet */}
-        <View style={styles.bottomSheet}>
+        <View style={[styles.bottomSheet, { backgroundColor: bottomSheetBg }]}>
           {/* ETA Section */}
           <View style={styles.etaContainer}>
             <Text style={styles.etaLabel}>E T A</Text>
             <View style={styles.timeContainer}>
-              <Text style={styles.timeTextBig}>04</Text>
-              <Text style={styles.timeColon}>:</Text>
-              <Text style={styles.timeTextBig}>32</Text>
+              <Text style={[styles.timeTextBig, { color: textPrimary }]}>04</Text>
+              <Text style={[styles.timeColon, { color: textSecondary }]}>:</Text>
+              <Text style={[styles.timeTextBig, { color: textPrimary }]}>32</Text>
             </View>
-            <Text style={styles.minutesLeft}>MINUTES LEFT</Text>
-            <View style={styles.divider} />
+            <Text style={[styles.minutesLeft, { color: textSecondary }]}>MINUTES LEFT</Text>
+            <View style={[styles.divider, isDark && { backgroundColor: 'rgba(255,255,255,0.1)' }]} />
           </View>
 
           {/* Status Section */}
           <View style={styles.statusContainer}>
             <View style={styles.statusHeader}>
-              <Text style={styles.statusTitle}>Ambulance is Arriving</Text>
+              <Text style={[styles.statusTitle, { color: textPrimary }]}>Ambulance is Arriving</Text>
               <FontAwesome5 name="star-of-life" size={24} color="#D9363E" />
             </View>
-            <Text style={styles.trackingId}>Tracking ID: NY-AMB-2901</Text>
+            <Text style={[styles.trackingId, isDark && { color: '#6EE7E7' }]}>Tracking ID: NY-AMB-2901</Text>
           </View>
 
           {/* Paramedic Profile Card */}
-          <View style={styles.paramedicCard}>
+          <View style={[styles.paramedicCard, { backgroundColor: cardBg }]}>
             <View style={styles.paramedicInfo}>
               <View style={styles.paramedicAvatarContainer}>
                 <Image source={{ uri: 'https://i.pravatar.cc/100?img=33' }} style={styles.paramedicAvatar} />
-                <View style={styles.verifiedBadge}>
+                <View style={[styles.verifiedBadge, isDark && { backgroundColor: '#121C21' }]}>
                   <Ionicons name="checkmark-circle" size={18} color="#008282" />
                 </View>
               </View>
               <View style={styles.paramedicText}>
-                <Text style={styles.paramedicName}>David{"\n"}Chen</Text>
-                <Text style={styles.paramedicRole}>Senior{"\n"}Paramedic</Text>
+                <Text style={[styles.paramedicName, { color: textPrimary }]}>David{"\n"}Chen</Text>
+                <Text style={[styles.paramedicRole, { color: textSecondary }]}>Senior{"\n"}Paramedic</Text>
               </View>
             </View>
             <View style={styles.paramedicActions}>
@@ -118,11 +129,11 @@ export default function HospitalsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1E2B33', // Dark background as fallback
+    backgroundColor: '#1E2B33', 
   },
   mapOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(30, 43, 51, 0.4)', // Slightly dark teal/blue overlay
+    backgroundColor: 'rgba(30, 43, 51, 0.4)', 
   },
   safeArea: {
     flex: 1,
@@ -186,11 +197,9 @@ const styles = StyleSheet.create({
   trafficTitle: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#1A1A1A',
   },
   trafficSubtitle: {
     fontSize: 12,
-    color: '#6A4C4C',
     fontWeight: '600',
     marginTop: 2,
   },
@@ -235,12 +244,11 @@ const styles = StyleSheet.create({
     borderColor: '#FFF',
   },
   bottomSheet: {
-    backgroundColor: '#CFD6DB',
     borderTopLeftRadius: 40,
     borderTopRightRadius: 40,
     paddingHorizontal: 28,
     paddingTop: 30,
-    paddingBottom: 100, // accommodate absolute floating tab bar
+    paddingBottom: 100, 
     marginTop: 'auto',
   },
   etaContainer: {
@@ -262,18 +270,15 @@ const styles = StyleSheet.create({
   timeTextBig: {
     fontSize: 64,
     fontWeight: '900',
-    color: '#1A1A1A',
   },
   timeColon: {
     fontSize: 50,
     fontWeight: 'bold',
-    color: '#6A4C4C',
     marginHorizontal: 4,
     alignSelf: 'center',
     marginBottom: 6,
   },
   minutesLeft: {
-    color: '#6A4C4C',
     fontWeight: '800',
     fontSize: 11,
     letterSpacing: 1.5,
@@ -296,7 +301,6 @@ const styles = StyleSheet.create({
   statusTitle: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#1A1A1A',
   },
   trackingId: {
     fontSize: 14,
@@ -305,7 +309,6 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   paramedicCard: {
-    backgroundColor: '#E4F0F6', // Soft light blue/cyan tint background
     borderRadius: 24,
     padding: 16,
     flexDirection: 'row',
@@ -344,12 +347,10 @@ const styles = StyleSheet.create({
   paramedicName: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#1A1A1A',
     lineHeight: 20,
   },
   paramedicRole: {
     fontSize: 13,
-    color: '#5C4D4D',
     fontWeight: '700',
     lineHeight: 18,
   },
